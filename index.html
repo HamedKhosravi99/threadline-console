@@ -223,6 +223,29 @@ details.math p{max-width:64ch}
 .modal.win{border-top:4px solid var(--up)}
 .modal.ok{border-top:4px solid var(--amber)}
 .modal.again{border-top:4px solid var(--teal)}
+
+/* ---- guided tour ---- */
+.tour-mask{position:fixed;inset:0;z-index:80}
+/* the "hole" is a transparent box with an enormous spread shadow, so the rest
+   of the page dims and the target stays legible without being re-parented */
+.tour-hole{position:fixed;z-index:81;border-radius:10px;pointer-events:none;
+  box-shadow:0 0 0 9999px rgba(10,14,12,.60),0 0 0 2px var(--amber);
+  transition:top .2s ease,left .2s ease,width .2s ease,height .2s ease}
+.tour-tip{position:fixed;z-index:82;width:min(340px,calc(100vw - 32px));
+  background:var(--panel);border:1px solid var(--line-2);border-radius:12px;
+  box-shadow:var(--shadow);padding:15px 16px 13px}
+.tour-tip h4{margin:0 0 7px;font-size:15.5px;line-height:1.3}
+.tour-tip p{margin:0 0 13px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.tour-foot{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.tour-count{font-size:11.5px;color:var(--ink-3);letter-spacing:.05em;
+  text-transform:uppercase;white-space:nowrap}
+.tour-acts{display:flex;gap:7px}
+.tour-tip .btn{padding:7px 13px;font-size:13px;font-weight:600}
+.tour-off{margin:11px 0 0;font-size:11.5px;color:var(--ink-3)}
+.tour-off button{background:none;border:0;padding:0;font:inherit;font-size:11.5px;
+  color:var(--ink-3);text-decoration:underline;cursor:pointer}
+.tour-off button:hover{color:var(--down)}
+@media (prefers-reduced-motion:reduce){.tour-hole{transition:none}}
 </style>
 
 <header class="top">
@@ -232,6 +255,8 @@ details.math p{max-width:64ch}
       <span class="kicker">Threadline · Autumn Edit console</span>
     </div>
     <div style="display:flex;gap:8px;align-items:center">
+      <button class="themebtn" id="guidebtn" type="button"
+              title="Walk me through this screen">Guide me</button>
       <button class="themebtn" id="methodbtn" type="button" disabled
               title="Available once you have committed">Methods &amp; assumptions</button>
       <button class="themebtn" id="themebtn" type="button">Switch to dark mode</button>
@@ -383,11 +408,18 @@ details.math p{max-width:64ch}
       <div class="eq"><math display="block"><mrow><msub><mtext>regret</mtext><mi>t</mi></msub><mo>=</mo><munder><mo movablelimits='false'>max</mo><mi>j</mi></munder><mo>&#10216;</mo><msub><mi>a</mi><mi>j</mi></msub><mo>,</mo><msub><mi>&#952;</mi><mi>t</mi></msub><mo>&#10217;</mo><mo>&#8722;</mo><mo>&#10216;</mo><msub><mi>a</mi><mtext>served</mtext></msub><mo>,</mo><msub><mi>&#952;</mi><mi>t</mi></msub><mo>&#10217;</mo></mrow></math><span class="cm">probe rounds are charged their full opportunity cost &#8212; no discount for learning</span></div>
       <p>One campaign is a single noisy draw, so the ranking you are shown is the
         mean over <span class="sym">30</span> independent campaigns with a 95% interval:</p>
-      <div class="eq"><math display="block"><mrow><mover><mi>x</mi><mo>&#175;</mo></mover><mo>&#177;</mo><mn>1.96</mn><mo>&#215;</mo><mtext>se</mtext><mspace width='1.8em'/><mtext>se</mtext><mo>=</mo><mfrac><mi>s</mi><msqrt><mn>30</mn></msqrt></mfrac></mrow></math><span class="cm">two policies whose intervals overlap are marked a tie</span></div>
-      <p>Two policies whose intervals overlap are marked a <span class="sym">tie</span>, because on
-        this evidence they cannot be separated. Reading a winner out of one
-        campaign is the single most common mistake this console is built to
-        prevent.</p>
+      <div class="eq"><math display="block"><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>c</mi><mi>i</mi><mtext>yours</mtext></msubsup><mo>&#8722;</mo><msubsup><mi>c</mi><mi>i</mi><mtext>best</mtext></msubsup><mspace width='1.8em'/><mover><mi>d</mi><mo>&#175;</mo></mover><mo>&#177;</mo><mn>1.96</mn><mo>&#215;</mo><mtext>se</mtext><mo>(</mo><mi>d</mi><mo>)</mo></mrow></math><span class="cm">the same 30 campaigns scored under both policies, then differenced</span></div>
+      <p>Every policy is run on the <em>same</em> 30 campaigns, so the comparison is a
+        <span class="sym">paired difference</span>: score campaign <span class="sym">i</span> under
+        both policies, difference them, then average. A policy is marked
+        <span class="sym">not distinguished</span> when the 95% interval for that paired
+        difference against the leader contains zero.</p>
+      <p>Note what this is <em>not</em>: asking whether two separate marginal intervals
+        overlap. That is a different, weaker test — two policies can have heavily
+        overlapping marginal intervals while their paired difference is decisively
+        non-zero, because the campaign-to-campaign noise they share cancels in the
+        pairing. Reading a winner out of one campaign, or out of overlapping
+        marginal bars, are the two mistakes this console is built to prevent.</p>
     </div></details>
 
     <details class="math"><summary>7 · An honest limitation</summary><div class="inner">
@@ -524,6 +556,7 @@ details.math p{max-width:64ch}
 
     <div class="row">
       <button class="btn go" id="nextDay" type="button">Reveal day 2 →</button>
+      <button class="btn" id="skipDays" type="button">Skip to the last day →</button>
       <button class="btn" id="switchPol" type="button">Trigger the fallback you committed to</button>
     </div>
     <p class="note" id="switch-note" style="margin-top:8px">Triggering the
@@ -675,6 +708,7 @@ syncThemeLabel();
 const ORDER = ["s-setup","s-commit","s-run","s-audit","s-report"];
 const ALL = ORDER.concat(["s-method","s-welcome"]);
 function show(id){
+  if (typeof endTour === "function") endTour();   // never leave a spotlight behind
   ALL.forEach(s => $(s).classList.toggle("active", s === id));
   const at = ORDER.indexOf(id);
   if (id === "s-welcome") { $("botbar").classList.toggle("hidden", !INSTRUCTOR); return; }
@@ -692,6 +726,7 @@ function show(id){
   });
   $("botbar").classList.toggle("hidden", id === "s-report" || !INSTRUCTOR);
   scrollTo({top:0, behavior:"smooth"});
+  if (typeof maybeAutoTour === "function") maybeAutoTour(id);
 }
 
 /* ---------- setup ---------- */
@@ -789,6 +824,11 @@ function renderRun(){
 
   $("nextDay").textContent = S.day >= B ? "See the model-risk memo →" : `Reveal day ${S.day+1} →`;
   $("switchPol").disabled = S.switched || S.day >= B;
+  const sk = $("skipDays");
+  sk.textContent = `Skip to day ${B} →`;
+  sk.disabled = S.day >= B;
+  sk.title = S.day >= B ? "All nine days are already in"
+    : `Reveal days ${S.day+1}–${B} at once, without stopping between them`;
   draw();
 }
 function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
@@ -1052,6 +1092,24 @@ $("nextDay").onclick = () => {
   else { revealDay(); if (S.hist.length && S.hist[S.hist.length-1].alarms)
            logEvent("Day "+S.day, "Change detector alarm", "noted", 0); }
 };
+/* Run the rest of the campaign in one go.  The day-by-day pace is the teaching
+   default, so this stays a secondary button -- but an instructor demonstrating
+   the console, or a student on a second run, should not have to click nine
+   times.  Alarms are still counted; they are logged as one summary row rather
+   than one row per day, so the decision log stays readable. */
+$("skipDays").onclick = () => {
+  const B = BANK.meta.blocks;
+  if (S.day >= B) return;
+  const from = S.day + 1;
+  let alarms = 0;
+  while (S.day < B){
+    revealDay();
+    alarms += S.hist[S.hist.length-1].alarms;
+  }
+  logEvent(`Days ${from}–${B}`, "Revealed without pausing",
+           alarms ? `${alarms} change alarm${alarms>1?"s":""} in this stretch`
+                  : "no change alarms", 0);
+};
 /* The console replays precomputed campaigns. A policy that starts on day five
    has different state from the same policy run from day one, so switching is
    recorded as a decision and priced -- it does not fabricate a trajectory. */
@@ -1108,6 +1166,203 @@ function showVerdict(rank, indistinguishable){
 $("verdict-ok").onclick = () => $("verdict").classList.remove("on");
 $("verdict").onclick = e => { if(e.target === $("verdict")) $("verdict").classList.remove("on"); };
 
+/* ================= guided tour =================================== *
+ * A short walkthrough per screen: highlight one element, explain it, wait
+ * for "Got it".  It runs the first time a screen is opened and can be
+ * replayed from "Guide me".  Everything is opt-out: one click skips the
+ * current screen's tour, a second turns the guide off for good (remembered
+ * in localStorage, so it never nags on a shared classroom machine).       */
+const TOUR = {
+  "s-setup": [
+    {sel:"#brief", t:"What the campaign is worth",
+     b:"The scale of the decision, in money. One basis point of click-through is worth real contribution here, so a percentage point of traffic is not an abstract cost — it is the number you are trading against."},
+    {sel:"#picks", t:"Pick one of four policies",
+     b:"All four personalise every recommendation. They differ only in what they remember, whether they pay for information, and how they react to change. There is no universally correct answer — the right one depends on what you think is happening to customers."},
+    {sel:"#probes", t:"Decide what learning is worth",
+     b:"How much traffic to spend on deliberately varied recommendations. Only Probe and Relearn uses this. Every probe round gives up the best recommendation for a whole slice of traffic, and the campaign pays for it immediately — the benefit, if any, arrives later."},
+    {sel:"#toCommit", t:"Then commit",
+     b:"You will write down your prediction and your stop condition before any outcome is shown."}
+  ],
+  "s-commit": [
+    {sel:"#pred", t:"Say what you expect — first",
+     b:"Writing your prediction before the reveal is the whole point of the exercise. It is the only way to find out later whether your reasoning was sound, rather than whether the world happened to co-operate."},
+    {sel:"#stop", t:"Set a stop condition you could actually check",
+     b:"Make it a number someone could verify on a given day. \"If performance degrades\" cannot be acted on at 2 a.m.; \"if we trail control by more than 3 bp on any single day\" can."},
+    {sel:"#c-fallback", t:"Choose the fallback now",
+     b:"If you stop, what runs instead? Deciding this in advance is what makes the deployment reversible."},
+    {sel:"#lockIn", t:"Lock it in",
+     b:"After this, the campaign runs and your commitment is fixed. Changing policy mid-campaign is allowed, but it is recorded and it costs 0.9 bp."}
+  ],
+  "s-run": [
+    {sel:"#runtiles", t:"How the campaign is going",
+     b:"Running totals against the 10% control cell, which keeps serving the incumbent policy throughout. The comparison against control is what tells you whether your choice is working — the raw click-through on its own would not."},
+    {sel:"#chart", t:"Advantage over control, day by day",
+     b:"Above the line you are beating the control cell; below it you are not. Early days are noisy: a few bad days are not evidence that the policy is wrong, which is exactly why you fixed a stop condition in advance."},
+    {sel:"#daytbl", t:"The detail, including alarms",
+     b:"Any change-detector alarm shows up here. An alarm means the statistic crossed its threshold — not that customer preferences definitely moved. Telling those two apart is part of the exercise."},
+    {sel:"#nextDay", t:"Reveal one day at a time",
+     b:"The day-by-day pace is deliberate: it puts you in the position of deciding with partial information, which is the position Threadline is actually in."},
+    {sel:"#skipDays", t:"…or jump to the end",
+     b:"Reveals every remaining day at once. Useful on a second run or when demonstrating the console, but you will skip past the moments where you would have had to decide something."},
+    {sel:"#switchPol", t:"You can still pull the cord",
+     b:"Triggering the fallback records the decision and charges the 0.9 bp switching cost, exactly as it would in production."}
+  ],
+  "s-audit": [
+    {sel:"#memo", t:"Read this one carefully",
+     b:"A memorandum from model risk, arriving mid-campaign. It concerns whether the exploration you paid for could actually observe the thing it was meant to measure — which is not the same question as whether the model is accurate."},
+    {sel:"#audit-choice", t:"Decide what to do about it",
+     b:"There is more than one defensible response, and each has a cost. The weakest answer is to note the finding and change nothing."},
+    {sel:"#audit-why", t:"Justify it in one sentence",
+     b:"Optional, but the debrief is much sharper if you commit your reasoning here."}
+  ],
+  "s-report": [
+    {sel:"#reptiles", t:"What actually happened",
+     b:"Your campaign's outcome, and the world you turned out to be in — which you could not have known when you committed."},
+    {sel:"#ranktbl", t:"Read the paired differences, not the means",
+     b:"Every policy was run on the same 30 campaigns, so each is compared to the leader by differencing them campaign by campaign. Where the interval spans zero, the evidence does not separate those policies — that is a finding, not a tie to be broken."},
+    {sel:"#commitback", t:"Was your reasoning justified?",
+     b:"This is the real question, and it is not the same as whether you won. A sound decision can lose and an unsound one can get lucky."}
+  ]
+};
+
+const TOUR_OFF = "tl.guide.off";
+const G = {steps:[], i:0, screen:null, on:false, els:null};
+
+function guideDisabled(){
+  try { return localStorage.getItem(TOUR_OFF) === "1"; } catch(e){ return false; }
+}
+function setGuideDisabled(v){
+  try { v ? localStorage.setItem(TOUR_OFF,"1") : localStorage.removeItem(TOUR_OFF); }
+  catch(e){}
+}
+function seenKey(id){ return "tl.guide.seen." + id; }
+function guideSeen(id){
+  try { return sessionStorage.getItem(seenKey(id)) === "1"; } catch(e){ return false; }
+}
+function markGuideSeen(id){
+  try { sessionStorage.setItem(seenKey(id), "1"); } catch(e){}
+}
+
+function buildTourDom(){
+  if (G.els) return G.els;
+  const mask = document.createElement("div"); mask.className = "tour-mask";
+  const hole = document.createElement("div"); hole.className = "tour-hole";
+  const tip  = document.createElement("div"); tip.className = "tour-tip";
+  tip.setAttribute("role","dialog");
+  tip.setAttribute("aria-live","polite");
+  tip.innerHTML =
+    '<h4 id="tour-t"></h4><p id="tour-b"></p>' +
+    '<div class="tour-foot"><span class="tour-count" id="tour-c"></span>' +
+    '<span class="tour-acts">' +
+    '<button class="btn" id="tour-skip" type="button">Skip</button>' +
+    '<button class="btn go" id="tour-next" type="button">Yes, I understood →</button>' +
+    '</span></div>' +
+    '<p class="tour-off"><button id="tour-never" type="button">Don’t show guides again</button></p>';
+  mask.addEventListener("click", endTour);
+  document.body.append(mask, hole, tip);
+  tip.querySelector("#tour-skip").onclick = endTour;
+  tip.querySelector("#tour-next").onclick = nextTourStep;
+  tip.querySelector("#tour-never").onclick = () => { setGuideDisabled(true); endTour(); };
+  G.els = {mask, hole, tip};
+  return G.els;
+}
+
+function placeTour(){
+  const st = G.steps[G.i];
+  const el = st && document.querySelector(st.sel);
+  const {hole, tip} = G.els;
+  if (!el){ nextTourStep(); return; }
+  const r = el.getBoundingClientRect();
+  const pad = 6;
+  hole.style.top = (r.top - pad) + "px";
+  hole.style.left = (r.left - pad) + "px";
+  hole.style.width = (r.width + pad*2) + "px";
+  hole.style.height = (r.height + pad*2) + "px";
+
+  $("tour-t").textContent = st.t;
+  $("tour-b").textContent = st.b;
+  $("tour-c").textContent = `Step ${G.i+1} of ${G.steps.length}`;
+  $("tour-next").textContent =
+    G.i === G.steps.length - 1 ? "Got it — done" : "Yes, I understood →";
+
+  // prefer below the target, flip above when there is no room
+  const tr = tip.getBoundingClientRect();
+  const gap = 12;
+  let top = r.bottom + gap;
+  if (top + tr.height > innerHeight - 10) {
+    top = r.top - tr.height - gap;
+    if (top < 10) top = Math.max(10, innerHeight - tr.height - 10);
+  }
+  let left = r.left;
+  if (left + tr.width > innerWidth - 12) left = innerWidth - tr.width - 12;
+  tip.style.top = Math.round(top) + "px";
+  tip.style.left = Math.round(Math.max(12, left)) + "px";
+}
+
+function showTourStep(){
+  const st = G.steps[G.i];
+  const el = st && document.querySelector(st.sel);
+  if (el && el.scrollIntoView) el.scrollIntoView({block:"center", behavior:"smooth"});
+  // let the smooth scroll settle before measuring
+  setTimeout(placeTour, 260);
+}
+
+function nextTourStep(){
+  if (++G.i >= G.steps.length) { endTour(); return; }
+  showTourStep();
+}
+
+function endTour(){
+  if (!G.on) return;
+  G.on = false;
+  if (G.screen) markGuideSeen(G.screen);
+  const {mask, hole, tip} = G.els;
+  [mask, hole, tip].forEach(n => n.style.display = "none");
+  removeEventListener("keydown", tourKeys, true);
+}
+
+function tourKeys(e){
+  if (!G.on) return;
+  if (e.key === "Escape"){ e.preventDefault(); endTour(); }
+  else if (e.key === "Enter" || e.key === " "){ e.preventDefault(); nextTourStep(); }
+}
+
+function startTour(screenId, manual){
+  const steps = (TOUR[screenId] || []).filter(s => {
+    const el = document.querySelector(s.sel);
+    return el && el.offsetParent !== null && !el.disabled;
+  });
+  if (!steps.length) {
+    if (manual) alert("There is no guide for this screen yet.");
+    return;
+  }
+  buildTourDom();
+  G.steps = steps; G.i = 0; G.screen = screenId; G.on = true;
+  const {mask, hole, tip} = G.els;
+  [mask, hole, tip].forEach(n => n.style.display = "");
+  addEventListener("keydown", tourKeys, true);
+  showTourStep();
+}
+
+function maybeAutoTour(screenId){
+  if (guideDisabled() || guideSeen(screenId) || !TOUR[screenId]) return;
+  // wait for the screen's own render pass to finish
+  setTimeout(() => { if (!G.on) startTour(screenId, false); }, 420);
+}
+
+$("guidebtn").onclick = () => {
+  if (G.on) { endTour(); return; }
+  setGuideDisabled(false);
+  const cur = ORDER.find(id => $(id) && $(id).classList.contains("active"))
+           || "s-setup";
+  startTour(cur, true);
+};
+
+addEventListener("resize", () => { if (G.on) placeTour(); });
+addEventListener("scroll", () => { if (G.on) placeTour(); }, true);
+
+/* reset() ends by calling show(), which fires maybeAutoTour for whichever
+   screen it lands on -- so the first tour is triggered there, not here. */
 reset(false, false);
 addEventListener("resize", () => { if(S.hist.length) draw(); });
 </script>
