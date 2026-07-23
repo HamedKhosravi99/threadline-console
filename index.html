@@ -158,6 +158,48 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding-top:16px;
 select{padding:6px 9px;border:1px solid var(--line-2);border-radius:7px;
   background:var(--panel);color:var(--ink);font:inherit;font-size:12.5px}
 .hidden{display:none}
+
+/* ---- method panel ---- */
+details.math{border:1px solid var(--line);border-radius:9px;background:var(--sunk);
+  margin-top:14px;overflow:hidden}
+details.math>summary{cursor:pointer;padding:10px 14px;list-style:none;
+  font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--amber);display:flex;gap:8px;align-items:center}
+details.math>summary::-webkit-details-marker{display:none}
+details.math>summary::before{content:"+";font-size:14px;line-height:1}
+details[open].math>summary::before{content:"–"}
+details.math>summary:hover{background:var(--amber-soft)}
+details.math .inner{padding:2px 16px 16px;border-top:1px solid var(--line)}
+details.math p{max-width:64ch}
+
+.eq{display:block;overflow-x:auto;padding:12px 14px;margin:12px 0;
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;
+  line-height:1.9;white-space:nowrap}
+.eq .cm{color:var(--ink-3)}
+.eq .hl{color:var(--amber)}
+math{font-size:1.05em}
+.where{font-size:12.5px;color:var(--ink-2);margin:6px 0 0}
+.where b{font-family:ui-monospace,Menlo,monospace;font-weight:500;color:var(--ink)}
+
+.calc{border:1px solid var(--line-2);border-radius:9px;padding:14px;margin:14px 0;
+  background:var(--panel)}
+.calc h4{margin:0 0 3px;font-size:13.5px}
+.calc .cap{margin:0 0 12px;font-size:12.5px;color:var(--ink-2)}
+.calc .ctrls{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.calc label{font-size:12px;color:var(--ink-2);display:flex;gap:8px;align-items:center}
+.calc input[type=range]{accent-color:var(--amber);width:130px}
+.calc .out{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
+  display:flex;gap:22px;flex-wrap:wrap}
+.calc .out div{font-family:ui-monospace,Menlo,monospace}
+.calc .out .lab{display:block;font-size:9.5px;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--ink-3)}
+.calc .out .num{font-size:18px;font-weight:600}
+.calc .verdict{margin-top:10px;font-size:12.5px}
+.bar{height:6px;border-radius:3px;background:var(--sunk);overflow:hidden;
+  margin-top:6px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--amber)}
+.warn{color:var(--down)} .ok{color:var(--up)}
 </style>
 
 <header class="top">
@@ -166,7 +208,10 @@ select{padding:6px 9px;border:1px solid var(--line-2);border-radius:7px;
       <h1>The <span class="pct">7%</span> Question</h1>
       <span class="kicker">Threadline · Autumn Edit console</span>
     </div>
-    <button class="themebtn" id="themebtn" type="button">Theme</button>
+    <div style="display:flex;gap:8px">
+      <button class="themebtn" id="methodbtn" type="button">Show the maths</button>
+      <button class="themebtn" id="themebtn" type="button">Theme</button>
+    </div>
   </div>
   <nav class="steps" id="steps" aria-label="Progress">
     <div class="step on" data-s="s-setup">1 Configure</div>
@@ -178,6 +223,176 @@ select{padding:6px 9px;border:1px solid var(--line-2);border-radius:7px;
 </header>
 
 <main class="wrap">
+
+
+<!-- METHOD ------------------------------------------------------------->
+<section id="s-method" class="screen">
+  <div class="card">
+    <h2>What is actually being computed</h2>
+    <p class="sub">Everything below is the real machinery behind the console —
+      the same code that produced the case exhibits. Open the parts you want.</p>
+
+    <details class="math" open><summary>1 · The world you are trading in</summary><div class="inner">
+      <p>Each catalogue item <b>j</b> has an attribute vector <b>a<sub>j</sub></b>
+        with <b>d = 20</b> coordinates, built from real product data: price
+        position, brand group, style group, merchandising family. Customer
+        preference at time <b>t</b> is a weight vector <b>&theta;<sub>t</sub></b>
+        over those same 20 attributes, so the expected click-through of showing
+        item <b>j</b> is the dot product.</p>
+      <div class="eq">y<sub>t</sub> = &mu; + &lang;a<sub>j</sub>, <span class="hl">&theta;<sub>t</sub></span>&rang; + &epsilon;<sub>t</sub>
+        <span class="cm">&nbsp; &epsilon;<sub>t</sub> ~ N(0, &sigma;²)</span></div>
+      <p class="where"><b>&mu;</b> baseline click-through (34.7 bp) ·
+        <b>&sigma;</b> measurement noise (5.88 bp) · <b>&epsilon;</b> the luck in
+        one slice of traffic.</p>
+      <p>The claim the case turns on is that <b>&theta;<sub>t</sub></b> does not
+        wander freely in 20 dimensions. It is driven by a handful of latent
+        factors, and those factors jump at unknown moments:</p>
+      <div class="eq"><span class="hl">&theta;<sub>t</sub> = B<sub>k</sub> w<sub>t</sub></span>
+        <span class="cm">&nbsp; B<sub>k</sub> is d&times;r, held fixed inside segment k, rotating at each change point</span></div>
+      <p class="where"><b>r = 3</b> latent factors inside <b>d = 20</b>
+        attributes. If that is true, after a change you only need to relearn 3
+        numbers, not 20. If it is false, you have paid for nothing.</p>
+    </div></details>
+
+    <details class="math"><summary>2 · Why a round is 10,000 impressions, not one</summary><div class="inner">
+      <p>One impression gives a click or no click. For a 0/1 outcome
+        <b>y² = y</b>, so squaring the reward tells you nothing the mean did not
+        already tell you — and the identification argument for a moving subspace
+        runs on <em>quadratic</em> functionals of the reward with a
+        <em>known</em> noise variance. On single impressions it collapses.</p>
+      <p>Batch the traffic and the model comes back exactly. The click rate of a
+        slice of <b>B</b> impressions is approximately Gaussian, and its variance
+        is pinned down by the mean:</p>
+      <div class="eq">&sigma; = &radic;( p(1&minus;p) / B )
+        <span class="cm">&nbsp; = &radic;(0.00347 &times; 0.99653 / 10,000) = 5.88 bp</span></div>
+      <p>Nothing is estimated to get <b>&sigma;</b> — it is arithmetic from the
+        baseline rate. That is the "known noise variance" condition, and it is
+        also just how the decision is really taken: you commit a configuration
+        to a slice of traffic, not to one shopper.</p>
+    </div></details>
+
+    <details class="math"><summary>3 · What each policy actually does</summary><div class="inner">
+      <p>All four keep a ridge estimate of <b>&theta;</b> and serve the item with
+        the highest optimistic score. They differ in one line each.</p>
+      <div class="eq">V = &lambda;I + &sum; a a<sup>&#8868;</sup> &nbsp;&nbsp; b = &sum; a y &nbsp;&nbsp; &theta;&#770; = V<sup>&minus;1</sup>b
+        <span class="cm">&nbsp; then serve</span> argmax<sub>j</sub> [ a<sub>j</sub><sup>&#8868;</sup>&theta;&#770; <span class="hl">+ &beta; &#8214;a<sub>j</sub>&#8214;<sub>V<sup>&minus;1</sup></sub></span> ]</div>
+      <p class="where">The highlighted term is optimism: how much the model still
+        does not know about that item. It shrinks as evidence arrives.</p>
+      <p><b>A — Accumulate.</b> Nothing else. Every observation counts for ever,
+        so after a change the model argues with its own history.</p>
+      <p><b>B — Forget.</b> Discount the past geometrically each round:</p>
+      <div class="eq">V &larr; <span class="hl">&gamma;</span>(V &minus; &lambda;I) + &lambda;I + a a<sup>&#8868;</sup> &nbsp;&nbsp;&nbsp; b &larr; <span class="hl">&gamma;</span> b + a y
+        <span class="cm">&nbsp; effective memory &asymp; 1/(1&minus;&gamma;) rounds</span></div>
+      <p><b>C — Reset.</b> Set <b>V = &lambda;I</b>, <b>b = 0</b> at the catalogue
+        launch and the promotion. Perfect if change arrives on the calendar,
+        useless against a shift nobody scheduled.</p>
+      <p><b>D — Probe and Relearn.</b> On a fraction <b>p</b> of rounds, serve a
+        randomised slate instead of the best item. Fit <b>&theta;&#770;</b> on a
+        moving window, snapshot it periodically, and read the structure off a run
+        of snapshots:</p>
+      <div class="eq">S = [ &theta;&#770;<sup>(1)</sup> &hellip; &theta;&#770;<sup>(L)</sup> ] &nbsp;&rarr;&nbsp; SVD &nbsp;&rarr;&nbsp; <span class="hl">U&#770;</span> = top r left singular vectors
+        <br>then run the same UCB rule on the reduced features <span class="hl">U&#770;<sup>&#8868;</sup>a<sub>j</sub></span> &isin; &#8477;<sup>r</sup></div>
+      <p>A CUSUM statistic on the probe residuals triggers a relearn when the
+        structure appears to have moved.</p>
+    </div></details>
+
+    <details class="math"><summary>4 · Why working in r dimensions is cheaper — try it</summary><div class="inner">
+      <p>The optimism term carries a factor that grows with the number of
+        dimensions being estimated:</p>
+      <div class="eq">&beta; = &sigma; &radic;( <span class="hl">dim</span> &middot; log((1 + n/&lambda;)/&delta;) ) + &radic;&lambda; S</div>
+      <p>Exploit inside a well-chosen <b>r</b>-dimensional subspace instead of all
+        <b>d</b> attributes and every confidence interval narrows by
+        &radic;(d/r). That is the whole prize.</p>
+      <div class="calc">
+        <h4>Confidence width: ambient versus intrinsic</h4>
+        <p class="cap">Drag to see what the dimension reduction buys.</p>
+        <div class="ctrls">
+          <label>attributes d <input type="range" id="cd" min="4" max="40" value="20"><b id="cdv" class="mono">20</b></label>
+          <label>factors r <input type="range" id="cr" min="1" max="12" value="3"><b id="crv" class="mono">3</b></label>
+        </div>
+        <div class="out">
+          <div><span class="lab">&beta; over d attributes</span><span class="num" id="bd">—</span></div>
+          <div><span class="lab">&beta; inside r factors</span><span class="num" id="br">—</span></div>
+          <div><span class="lab">exploration term &radic;(d/r)</span><span class="num" id="brat" style="color:var(--amber)">—</span></div>
+          <div><span class="lab">total optimism falls</span><span class="num" id="bgain">—</span></div>
+        </div>
+        <p class="verdict" id="bver"></p>
+      </div>
+      <p>But the reduction only pays if the subspace is <em>right</em>. Probing
+        costs real click-through every round it runs, so the question is never
+        "is exploration good" — it is whether the interval you save is worth the
+        clicks you spend.</p>
+    </div></details>
+
+    <details class="math"><summary>5 · What a probe buys, and when it buys nothing</summary><div class="inner">
+      <p>Exploitation traffic concentrates on the few items the model already
+        likes, so it says almost nothing about the rest of the attribute space.
+        Probes spread traffic deliberately. Write the probe design's information
+        matrix as</p>
+      <div class="eq"><span class="hl">&Sigma;</span> = E[ x x<sup>&#8868;</sup> ]
+        <span class="cm">&nbsp; x = the attribute vector a randomised slate actually achieves</span></div>
+      <p>A direction <b>u</b> is learnable only if the design moves along it —
+        only if <b>u<sup>&#8868;</sup>&Sigma;u &gt; 0</b>. The identification
+        result says the moving subspace is recoverable from single-play rewards
+        precisely when three conditions hold: known noise variance, bounded
+        state-noise coupling, and <b>full-dimensional probe support</b> —
+        <b>&Sigma;</b> must have rank <b>d</b>.</p>
+      <p>The merchandising plan fixes the price mix and contracted placements.
+        Slates may reallocate <em>within</em> the plan but cannot move it, which
+        deletes those directions from <b>&Sigma;</b> outright.</p>
+      <div class="calc">
+        <h4>Probe coverage</h4>
+        <p class="cap">How many attribute directions the campaign rules hold fixed.</p>
+        <div class="ctrls">
+          <label>directions frozen by the plan <input type="range" id="cq" min="0" max="20" value="8"><b id="cqv" class="mono">8</b></label>
+        </div>
+        <div class="bar"><i id="cbar"></i></div>
+        <div class="out">
+          <div><span class="lab">rank of &Sigma;</span><span class="num" id="crank">—</span></div>
+          <div><span class="lab">directions you cannot measure</span><span class="num" id="cdead">—</span></div>
+        </div>
+        <p class="verdict" id="cver"></p>
+      </div>
+      <p>This is the difference between a noisy estimate and no estimate. In a
+        frozen direction the model does not report a wide interval — it reports a
+        confident number for a quantity it never observed. More data does not
+        help: the term is missing from the design, not merely small.</p>
+    </div></details>
+
+    <details class="math"><summary>6 · How the scoreboard is computed</summary><div class="inner">
+      <p>Every round is scored against the best item that round, with probe
+        rounds charged their full opportunity cost — no discount for the fact
+        that they were "for learning":</p>
+      <div class="eq">regret<sub>t</sub> = max<sub>j</sub> &lang;a<sub>j</sub>, &theta;<sub>t</sub>&rang; &minus; &lang;a<sub>served</sub>, &theta;<sub>t</sub>&rang;
+        <span class="cm">&nbsp; reported as the mean over the campaign, in bp</span></div>
+      <p>One campaign is a single noisy draw, so the ranking you are shown is the
+        mean over <b>30</b> independent campaigns with a 95% interval:</p>
+      <div class="eq">mean &plusmn; 1.96 &times; se &nbsp;&nbsp;&nbsp; se = s / &radic;30</div>
+      <p>Two policies whose intervals overlap are marked a <b>tie</b>, because on
+        this evidence they cannot be separated. Reading a winner out of one
+        campaign is the single most common mistake this console is built to
+        prevent.</p>
+    </div></details>
+
+    <details class="math"><summary>7 · An honest limitation</summary><div class="inner">
+      <p>Worth knowing if you go to the paper. Identifying a full
+        <b>d&times;d</b> second moment from quadratic functionals of the reward
+        needs far more probe rounds than a 7% budget affords at this horizon —
+        the relative error is still around 0.23 after 200,000 probes. So the
+        console's Policy D does not recover the true subspace exactly, and its
+        measured subspace error stays high.</p>
+      <p>Its gains come from two mechanisms that do survive a realistic budget:
+        probes make the <em>local</em> preference estimate well conditioned in
+        every direction, and exploiting inside a smaller subspace shrinks the
+        confidence intervals at rank rather than dimension. The identification
+        story is exactly right about what <em>breaks</em> when probes are
+        restricted — which is what section 5 lets you play with — but this is a
+        practical variant, not a reimplementation of the paper's estimator.</p>
+    </div></details>
+
+    <div class="row"><button class="btn go" id="closeMethod" type="button">← Back to the campaign</button></div>
+  </div>
+</section>
 
 <!-- 1 ---------------------------------------------------------------->
 <section id="s-setup" class="screen active">
@@ -333,9 +548,11 @@ $("themebtn").onclick = () => {
 
 /* ---------- navigation ---------- */
 const ORDER = ["s-setup","s-commit","s-run","s-audit","s-report"];
+const ALL = ORDER.concat(["s-method"]);
 function show(id){
-  ORDER.forEach(s => $(s).classList.toggle("active", s === id));
+  ALL.forEach(s => $(s).classList.toggle("active", s === id));
   const at = ORDER.indexOf(id);
+  if (id === "s-method") { $("botbar").classList.add("hidden"); return; }
   [...$("steps").children].forEach((el,i) => {
     el.classList.toggle("on", i === at);
     el.classList.toggle("done", i < at);
@@ -554,6 +771,60 @@ function renderReport(){
       esc($("stop").value) || "<em>(left blank)</em>"}</p>`;
 }
 function esc(s){ return String(s).replace(/[<>&]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;"}[c])); }
+
+/* ---------- method panel ---------- */
+let methodFrom = "s-setup";
+$("methodbtn").onclick = () => {
+  const cur = ALL.find(x => $(x).classList.contains("active"));
+  if (cur === "s-method") { show(methodFrom); return; }
+  methodFrom = cur || "s-setup";
+  show("s-method"); calcBeta(); calcCover();
+};
+$("closeMethod").onclick = () => show(methodFrom);
+
+/* beta = sigma*sqrt(dim*log((1+n/lambda)/delta)) + sqrt(lambda)*S, at the
+   settings the console actually runs (sigma 5.88 bp, n 300, lambda 1,
+   delta 0.05, S 30). Only the dimension is varied here. */
+function calcBeta(){
+  const d = +$("cd").value, r = Math.min(+$("cr").value, +$("cd").value);
+  $("cr").max = d; $("cdv").textContent = d; $("crv").textContent = r;
+  const sig = 5.88, n = 300, lam = 1, del = 0.05, S = 30;
+  const B = k => sig * Math.sqrt(k * Math.log((1 + n/lam)/del)) + Math.sqrt(lam)*S;
+  const bd = B(d), br = B(r), ratio = Math.sqrt(d/r);
+  $("bd").textContent = bd.toFixed(1);
+  $("br").textContent = br.toFixed(1);
+  $("brat").textContent = ratio.toFixed(2) + "\u00d7";
+  const gain = (1 - br/bd) * 100;
+  $("bgain").textContent = gain.toFixed(0) + "%";
+  $("bver").innerHTML = d <= r
+    ? `<span class="warn">With r = d you are estimating every attribute anyway — the reduction buys nothing.</span>`
+    : `Two different numbers, worth keeping apart. The part of &beta; that
+       depends on dimension shrinks by exactly <b>&radic;(d/r) =
+       ${ratio.toFixed(2)}</b>. The ridge term <b>&radic;&lambda;&#8201;S</b>
+       does not depend on dimension and does not shrink at all, so
+       <em>total</em> optimism falls by <b>${gain.toFixed(0)}%</b> — not by
+       ${ratio.toFixed(2)}&times;. In the case d = 20 and r = 3, and that
+       ${gain.toFixed(0)}% is what has to pay for the probes.`;
+}
+["cd","cr"].forEach(k => $(k).oninput = calcBeta);
+
+function calcCover(){
+  const d = 20, q = +$("cq").value, rank = d - q;
+  $("cqv").textContent = q;
+  $("crank").textContent = rank + " / 20";
+  $("cdead").textContent = q;
+  $("cbar").style.width = (100*rank/d) + "%";
+  $("cbar").style.background = q === 0 ? "var(--up)" : q > 10 ? "var(--down)" : "var(--amber)";
+  $("cver").innerHTML = q === 0
+    ? `<span class="ok">Full-dimensional support. Every direction the model
+       tracks is one the probes actually move, so the structure is identifiable.</span>`
+    : `<span class="warn">${q} direction${q>1?"s are":" is"} never excited.</span>
+       Preference could move there and the estimate would not notice — and would
+       not widen its error bars either. ${q === 8
+         ? "This is the campaign's actual restriction: the price mix plus contracted placements."
+         : ""}`;
+}
+$("cq").oninput = calcCover;
 
 /* ---------- wiring ---------- */
 function reset(keepCfg){
