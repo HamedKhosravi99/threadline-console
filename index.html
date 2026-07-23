@@ -172,15 +172,24 @@ details.math>summary:hover{background:var(--amber-soft)}
 details.math .inner{padding:2px 16px 16px;border-top:1px solid var(--line)}
 details.math p{max-width:64ch}
 
-.eq{display:block;overflow-x:auto;padding:12px 14px;margin:12px 0;
+.eq{display:block;overflow-x:auto;padding:15px 16px;margin:13px 0;
   background:var(--panel);border:1px solid var(--line);border-radius:8px;
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;
-  line-height:1.9;white-space:nowrap}
-.eq .cm{color:var(--ink-3)}
-.eq .hl{color:var(--amber)}
-math{font-size:1.05em}
-.where{font-size:12.5px;color:var(--ink-2);margin:6px 0 0}
-.where b{font-family:ui-monospace,Menlo,monospace;font-weight:500;color:var(--ink)}
+  border-left:3px solid var(--amber)}
+.eq math{font-size:1.16em;display:block}
+.eq .cm{display:block;margin-top:7px;font-size:12px;color:var(--ink-3);
+  font-style:italic}
+.where{font-size:12.5px;color:var(--ink-2);margin:7px 0 0}
+.sym{font-family:"Latin Modern Math","STIX Two Math","Cambria Math",
+  Georgia,serif;font-style:italic;color:var(--ink);font-weight:500;
+  white-space:nowrap}
+.sym sub,.sym sup{font-style:normal}
+.step.jump{cursor:pointer}
+.step.jump:hover{color:var(--amber);border-top-color:var(--amber)}
+.cta{margin-top:16px;border:1px solid var(--amber);border-radius:10px;
+  background:var(--amber-soft);padding:18px 20px;display:flex;gap:16px;
+  align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cta p{margin:0;max-width:52ch;font-size:13.5px;color:var(--ink)}
+.cta strong{display:block;font-size:15.5px;margin-bottom:3px}
 
 .calc{border:1px solid var(--line-2);border-radius:9px;padding:14px;margin:14px 0;
   background:var(--panel)}
@@ -208,10 +217,7 @@ math{font-size:1.05em}
       <h1>The <span class="pct">7%</span> Question</h1>
       <span class="kicker">Threadline · Autumn Edit console</span>
     </div>
-    <div style="display:flex;gap:8px">
-      <button class="themebtn" id="methodbtn" type="button">Show the maths</button>
-      <button class="themebtn" id="themebtn" type="button">Theme</button>
-    </div>
+    <button class="themebtn" id="themebtn" type="button">Theme</button>
   </div>
   <nav class="steps" id="steps" aria-label="Progress">
     <div class="step on" data-s="s-setup">1 Configure</div>
@@ -219,6 +225,7 @@ math{font-size:1.05em}
     <div class="step" data-s="s-run">3 Campaign</div>
     <div class="step" data-s="s-audit">4 Model risk</div>
     <div class="step" data-s="s-report">5 Debrief</div>
+    <div class="step jump" id="methodbtn" data-s="s-method">6 The maths</div>
   </nav>
 </header>
 
@@ -233,65 +240,59 @@ math{font-size:1.05em}
       the same code that produced the case exhibits. Open the parts you want.</p>
 
     <details class="math" open><summary>1 · The world you are trading in</summary><div class="inner">
-      <p>Each catalogue item <b>j</b> has an attribute vector <b>a<sub>j</sub></b>
-        with <b>d = 20</b> coordinates, built from real product data: price
+      <p>Each catalogue item <span class="sym">j</span> has an attribute vector <span class="sym">a<sub>j</sub></span>
+        with <span class="sym">d = 20</span> coordinates, built from real product data: price
         position, brand group, style group, merchandising family. Customer
-        preference at time <b>t</b> is a weight vector <b>&theta;<sub>t</sub></b>
+        preference at time <span class="sym">t</span> is a weight vector <span class="sym">&theta;<sub>t</sub></span>
         over those same 20 attributes, so the expected click-through of showing
-        item <b>j</b> is the dot product.</p>
-      <div class="eq">y<sub>t</sub> = &mu; + &lang;a<sub>j</sub>, <span class="hl">&theta;<sub>t</sub></span>&rang; + &epsilon;<sub>t</sub>
-        <span class="cm">&nbsp; &epsilon;<sub>t</sub> ~ N(0, &sigma;²)</span></div>
-      <p class="where"><b>&mu;</b> baseline click-through (34.7 bp) ·
-        <b>&sigma;</b> measurement noise (5.88 bp) · <b>&epsilon;</b> the luck in
+        item <span class="sym">j</span> is the dot product.</p>
+      <div class="eq"><math display="block"><mrow><msub><mi>y</mi><mi>t</mi></msub><mo>=</mo><mi>&#956;</mi><mo>+</mo><mo>&#10216;</mo><msub><mi>a</mi><mi>j</mi></msub><mo>,</mo><msub><mi>&#952;</mi><mi>t</mi></msub><mo>&#10217;</mo><mo>+</mo><msub><mi>&#949;</mi><mi>t</mi></msub><mspace width='1.6em'/><msub><mi>&#949;</mi><mi>t</mi></msub><mo>&#8764;</mo><mi>N</mi><mo>(</mo><mn>0</mn><mo>,</mo><msup><mi>&#963;</mi><mn>2</mn></msup><mo>)</mo></mrow></math><span class="cm">&#956; baseline click-through, 34.7 bp &#183; &#963; noise in one slice, 5.88 bp</span></div>
+      <p class="where"><span class="sym">&mu;</span> baseline click-through (34.7 bp) ·
+        <span class="sym">&sigma;</span> measurement noise (5.88 bp) · <span class="sym">&epsilon;</span> the luck in
         one slice of traffic.</p>
-      <p>The claim the case turns on is that <b>&theta;<sub>t</sub></b> does not
+      <p>The claim the case turns on is that <span class="sym">&theta;<sub>t</sub></span> does not
         wander freely in 20 dimensions. It is driven by a handful of latent
         factors, and those factors jump at unknown moments:</p>
-      <div class="eq"><span class="hl">&theta;<sub>t</sub> = B<sub>k</sub> w<sub>t</sub></span>
-        <span class="cm">&nbsp; B<sub>k</sub> is d&times;r, held fixed inside segment k, rotating at each change point</span></div>
-      <p class="where"><b>r = 3</b> latent factors inside <b>d = 20</b>
+      <div class="eq"><math display="block"><mrow><msub><mi>&#952;</mi><mi>t</mi></msub><mo>=</mo><msub><mi>B</mi><mi>k</mi></msub><msub><mi>w</mi><mi>t</mi></msub></mrow></math><span class="cm">B<sub>k</sub> is d&#215;r and holds still inside segment k, rotating at each change point</span></div>
+      <p class="where"><span class="sym">r = 3</span> latent factors inside <span class="sym">d = 20</span>
         attributes. If that is true, after a change you only need to relearn 3
         numbers, not 20. If it is false, you have paid for nothing.</p>
     </div></details>
 
     <details class="math"><summary>2 · Why a round is 10,000 impressions, not one</summary><div class="inner">
       <p>One impression gives a click or no click. For a 0/1 outcome
-        <b>y² = y</b>, so squaring the reward tells you nothing the mean did not
+        <span class="sym">y² = y</span>, so squaring the reward tells you nothing the mean did not
         already tell you — and the identification argument for a moving subspace
         runs on <em>quadratic</em> functionals of the reward with a
         <em>known</em> noise variance. On single impressions it collapses.</p>
       <p>Batch the traffic and the model comes back exactly. The click rate of a
-        slice of <b>B</b> impressions is approximately Gaussian, and its variance
+        slice of <span class="sym">B</span> impressions is approximately Gaussian, and its variance
         is pinned down by the mean:</p>
-      <div class="eq">&sigma; = &radic;( p(1&minus;p) / B )
-        <span class="cm">&nbsp; = &radic;(0.00347 &times; 0.99653 / 10,000) = 5.88 bp</span></div>
-      <p>Nothing is estimated to get <b>&sigma;</b> — it is arithmetic from the
+      <div class="eq"><math display="block"><mrow><mi>&#963;</mi><mo>=</mo><msqrt><mfrac><mrow><mi>p</mi><mo>(</mo><mn>1</mn><mo>&#8722;</mo><mi>p</mi><mo>)</mo></mrow><mi>B</mi></mfrac></msqrt><mo>=</mo><msqrt><mfrac><mrow><mn>0.00347</mn><mo>&#215;</mo><mn>0.99653</mn></mrow><mn>10000</mn></mfrac></msqrt><mo>=</mo><mn>5.88</mn><mtext>&#8201;bp</mtext></mrow></math><span class="cm">nothing is estimated here &#8212; it is arithmetic from the baseline rate</span></div>
+      <p>Nothing is estimated to get <span class="sym">&sigma;</span> — it is arithmetic from the
         baseline rate. That is the "known noise variance" condition, and it is
         also just how the decision is really taken: you commit a configuration
         to a slice of traffic, not to one shopper.</p>
     </div></details>
 
     <details class="math"><summary>3 · What each policy actually does</summary><div class="inner">
-      <p>All four keep a ridge estimate of <b>&theta;</b> and serve the item with
+      <p>All four keep a ridge estimate of <span class="sym">&theta;</span> and serve the item with
         the highest optimistic score. They differ in one line each.</p>
-      <div class="eq">V = &lambda;I + &sum; a a<sup>&#8868;</sup> &nbsp;&nbsp; b = &sum; a y &nbsp;&nbsp; &theta;&#770; = V<sup>&minus;1</sup>b
-        <span class="cm">&nbsp; then serve</span> argmax<sub>j</sub> [ a<sub>j</sub><sup>&#8868;</sup>&theta;&#770; <span class="hl">+ &beta; &#8214;a<sub>j</sub>&#8214;<sub>V<sup>&minus;1</sup></sub></span> ]</div>
+      <div class="eq"><math display="block"><mrow><mi>V</mi><mo>=</mo><mi>&#955;</mi><mi>I</mi><mo>+</mo><mo>&#8721;</mo><mi>a</mi><msup><mi>a</mi><mi>&#8868;</mi></msup><mspace width='1.8em'/><mi>b</mi><mo>=</mo><mo>&#8721;</mo><mi>a</mi><mi>y</mi><mspace width='1.8em'/><mover><mi>&#952;</mi><mo>&#770;</mo></mover><mo>=</mo><msup><mi>V</mi><mrow><mo>&#8722;</mo><mn>1</mn></mrow></msup><mi>b</mi></mrow></math></div><div class="eq"><math display="block"><mrow><munder><mo movablelimits='false'>argmax</mo><mi>j</mi></munder><mo>[</mo><msup><msub><mi>a</mi><mi>j</mi></msub><mi>&#8868;</mi></msup><mover><mi>&#952;</mi><mo>&#770;</mo></mover><mo>+</mo><mstyle mathcolor='#A86A12'><mi>&#946;</mi><msub><mrow><mo>&#8214;</mo><msub><mi>a</mi><mi>j</mi></msub><mo>&#8214;</mo></mrow><mrow><msup><mi>V</mi><mrow><mo>&#8722;</mo><mn>1</mn></mrow></msup></mrow></msub></mstyle><mo>]</mo></mrow></math><span class="cm">the highlighted term is optimism: what the model still does not know about that item</span></div>
       <p class="where">The highlighted term is optimism: how much the model still
         does not know about that item. It shrinks as evidence arrives.</p>
-      <p><b>A — Accumulate.</b> Nothing else. Every observation counts for ever,
+      <p><span class="sym">A — Accumulate.</span> Nothing else. Every observation counts for ever,
         so after a change the model argues with its own history.</p>
-      <p><b>B — Forget.</b> Discount the past geometrically each round:</p>
-      <div class="eq">V &larr; <span class="hl">&gamma;</span>(V &minus; &lambda;I) + &lambda;I + a a<sup>&#8868;</sup> &nbsp;&nbsp;&nbsp; b &larr; <span class="hl">&gamma;</span> b + a y
-        <span class="cm">&nbsp; effective memory &asymp; 1/(1&minus;&gamma;) rounds</span></div>
-      <p><b>C — Reset.</b> Set <b>V = &lambda;I</b>, <b>b = 0</b> at the catalogue
+      <p><span class="sym">B — Forget.</span> Discount the past geometrically each round:</p>
+      <div class="eq"><math display="block"><mrow><mi>V</mi><mo>&#8592;</mo><mstyle mathcolor='#A86A12'><mi>&#947;</mi></mstyle><mo>(</mo><mi>V</mi><mo>&#8722;</mo><mi>&#955;</mi><mi>I</mi><mo>)</mo><mo>+</mo><mi>&#955;</mi><mi>I</mi><mo>+</mo><mi>a</mi><msup><mi>a</mi><mi>&#8868;</mi></msup><mspace width='1.8em'/><mi>b</mi><mo>&#8592;</mo><mstyle mathcolor='#A86A12'><mi>&#947;</mi></mstyle><mi>b</mi><mo>+</mo><mi>a</mi><mi>y</mi></mrow></math><span class="cm">effective memory &#8776; 1/(1&#8722;&#947;) rounds</span></div>
+      <p><span class="sym">C — Reset.</span> Set <span class="sym">V = &lambda;I</span>, <span class="sym">b = 0</span> at the catalogue
         launch and the promotion. Perfect if change arrives on the calendar,
         useless against a shift nobody scheduled.</p>
-      <p><b>D — Probe and Relearn.</b> On a fraction <b>p</b> of rounds, serve a
-        randomised slate instead of the best item. Fit <b>&theta;&#770;</b> on a
+      <p><span class="sym">D — Probe and Relearn.</span> On a fraction <span class="sym">p</span> of rounds, serve a
+        randomised slate instead of the best item. Fit <span class="sym">&theta;&#770;</span> on a
         moving window, snapshot it periodically, and read the structure off a run
         of snapshots:</p>
-      <div class="eq">S = [ &theta;&#770;<sup>(1)</sup> &hellip; &theta;&#770;<sup>(L)</sup> ] &nbsp;&rarr;&nbsp; SVD &nbsp;&rarr;&nbsp; <span class="hl">U&#770;</span> = top r left singular vectors
-        <br>then run the same UCB rule on the reduced features <span class="hl">U&#770;<sup>&#8868;</sup>a<sub>j</sub></span> &isin; &#8477;<sup>r</sup></div>
+      <div class="eq"><math display="block"><mrow><mi>S</mi><mo>=</mo><mo>[</mo><msup><mover><mi>&#952;</mi><mo>&#770;</mo></mover><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup><mo>&#8230;</mo><msup><mover><mi>&#952;</mi><mo>&#770;</mo></mover><mrow><mo>(</mo><mi>L</mi><mo>)</mo></mrow></msup><mo>]</mo><mspace width='1em'/><mo>&#10230;</mo><mspace width='0.5em'/><mtext>SVD</mtext><mspace width='0.5em'/><mo>&#10230;</mo><mspace width='0.7em'/><mstyle mathcolor='#A86A12'><mover><mi>U</mi><mo>&#770;</mo></mover></mstyle></mrow></math></div><div class="eq"><math display="block"><mrow><mtext>then run the same rule on&#8194;</mtext><mstyle mathcolor='#A86A12'><msup><mover><mi>U</mi><mo>&#770;</mo></mover><mi>&#8868;</mi></msup><msub><mi>a</mi><mi>j</mi></msub></mstyle><mo>&#8712;</mo><msup><mi>&#8477;</mi><mi>r</mi></msup></mrow></math><span class="cm">&#375; = top r left singular vectors: the structure read off a run of snapshots</span></div>
       <p>A CUSUM statistic on the probe residuals triggers a relearn when the
         structure appears to have moved.</p>
     </div></details>
@@ -299,9 +300,9 @@ math{font-size:1.05em}
     <details class="math"><summary>4 · Why working in r dimensions is cheaper — try it</summary><div class="inner">
       <p>The optimism term carries a factor that grows with the number of
         dimensions being estimated:</p>
-      <div class="eq">&beta; = &sigma; &radic;( <span class="hl">dim</span> &middot; log((1 + n/&lambda;)/&delta;) ) + &radic;&lambda; S</div>
-      <p>Exploit inside a well-chosen <b>r</b>-dimensional subspace instead of all
-        <b>d</b> attributes and every confidence interval narrows by
+      <div class="eq"><math display="block"><mrow><mi>&#946;</mi><mo>=</mo><mi>&#963;</mi><msqrt><mrow><mstyle mathcolor='#A86A12'><mtext>dim</mtext></mstyle><mo>&#183;</mo><mi>log</mi><mo>(</mo><mo>(</mo><mn>1</mn><mo>+</mo><mi>n</mi><mo>/</mo><mi>&#955;</mi><mo>)</mo><mo>/</mo><mi>&#948;</mi><mo>)</mo></mrow></msqrt><mo>+</mo><msqrt><mi>&#955;</mi></msqrt><mi>S</mi></mrow></math><span class="cm">only the first term knows about dimension; the ridge term does not</span></div>
+      <p>Exploit inside a well-chosen <span class="sym">r</span>-dimensional subspace instead of all
+        <span class="sym">d</span> attributes and every confidence interval narrows by
         &radic;(d/r). That is the whole prize.</p>
       <div class="calc">
         <h4>Confidence width: ambient versus intrinsic</h4>
@@ -329,17 +330,16 @@ math{font-size:1.05em}
         likes, so it says almost nothing about the rest of the attribute space.
         Probes spread traffic deliberately. Write the probe design's information
         matrix as</p>
-      <div class="eq"><span class="hl">&Sigma;</span> = E[ x x<sup>&#8868;</sup> ]
-        <span class="cm">&nbsp; x = the attribute vector a randomised slate actually achieves</span></div>
-      <p>A direction <b>u</b> is learnable only if the design moves along it —
-        only if <b>u<sup>&#8868;</sup>&Sigma;u &gt; 0</b>. The identification
+      <div class="eq"><math display="block"><mrow><mstyle mathcolor='#A86A12'><mi>&#931;</mi></mstyle><mo>=</mo><mi>E</mi><mo>[</mo><mi>x</mi><msup><mi>x</mi><mi>&#8868;</mi></msup><mo>]</mo><mspace width='1.8em'/><mtext>learnable along&#8194;</mtext><mi>u</mi><mtext>&#8194;only if&#8194;</mtext><msup><mi>u</mi><mi>&#8868;</mi></msup><mi>&#931;</mi><mi>u</mi><mo>&gt;</mo><mn>0</mn></mrow></math><span class="cm">x is the attribute vector a randomised slate actually achieves</span></div>
+      <p>A direction <span class="sym">u</span> is learnable only if the design moves along it —
+        only if <span class="sym">u<sup>&#8868;</sup>&Sigma;u &gt; 0</span>. The identification
         result says the moving subspace is recoverable from single-play rewards
         precisely when three conditions hold: known noise variance, bounded
         state-noise coupling, and <b>full-dimensional probe support</b> —
-        <b>&Sigma;</b> must have rank <b>d</b>.</p>
+        <span class="sym">&Sigma;</span> must have rank <span class="sym">d</span>.</p>
       <p>The merchandising plan fixes the price mix and contracted placements.
         Slates may reallocate <em>within</em> the plan but cannot move it, which
-        deletes those directions from <b>&Sigma;</b> outright.</p>
+        deletes those directions from <span class="sym">&Sigma;</span> outright.</p>
       <div class="calc">
         <h4>Probe coverage</h4>
         <p class="cap">How many attribute directions the campaign rules hold fixed.</p>
@@ -363,12 +363,11 @@ math{font-size:1.05em}
       <p>Every round is scored against the best item that round, with probe
         rounds charged their full opportunity cost — no discount for the fact
         that they were "for learning":</p>
-      <div class="eq">regret<sub>t</sub> = max<sub>j</sub> &lang;a<sub>j</sub>, &theta;<sub>t</sub>&rang; &minus; &lang;a<sub>served</sub>, &theta;<sub>t</sub>&rang;
-        <span class="cm">&nbsp; reported as the mean over the campaign, in bp</span></div>
+      <div class="eq"><math display="block"><mrow><msub><mtext>regret</mtext><mi>t</mi></msub><mo>=</mo><munder><mo movablelimits='false'>max</mo><mi>j</mi></munder><mo>&#10216;</mo><msub><mi>a</mi><mi>j</mi></msub><mo>,</mo><msub><mi>&#952;</mi><mi>t</mi></msub><mo>&#10217;</mo><mo>&#8722;</mo><mo>&#10216;</mo><msub><mi>a</mi><mtext>served</mtext></msub><mo>,</mo><msub><mi>&#952;</mi><mi>t</mi></msub><mo>&#10217;</mo></mrow></math><span class="cm">probe rounds are charged their full opportunity cost &#8212; no discount for learning</span></div>
       <p>One campaign is a single noisy draw, so the ranking you are shown is the
-        mean over <b>30</b> independent campaigns with a 95% interval:</p>
-      <div class="eq">mean &plusmn; 1.96 &times; se &nbsp;&nbsp;&nbsp; se = s / &radic;30</div>
-      <p>Two policies whose intervals overlap are marked a <b>tie</b>, because on
+        mean over <span class="sym">30</span> independent campaigns with a 95% interval:</p>
+      <div class="eq"><math display="block"><mrow><mover><mi>x</mi><mo>&#175;</mo></mover><mo>&#177;</mo><mn>1.96</mn><mo>&#215;</mo><mtext>se</mtext><mspace width='1.8em'/><mtext>se</mtext><mo>=</mo><mfrac><mi>s</mi><msqrt><mn>30</mn></msqrt></mfrac></mrow></math><span class="cm">two policies whose intervals overlap are marked a tie</span></div>
+      <p>Two policies whose intervals overlap are marked a <span class="sym">tie</span>, because on
         this evidence they cannot be separated. Reading a winner out of one
         campaign is the single most common mistake this console is built to
         prevent.</p>
@@ -376,7 +375,7 @@ math{font-size:1.05em}
 
     <details class="math"><summary>7 · An honest limitation</summary><div class="inner">
       <p>Worth knowing if you go to the paper. Identifying a full
-        <b>d&times;d</b> second moment from quadratic functionals of the reward
+        <span class="sym">d&times;d</span> second moment from quadratic functionals of the reward
         needs far more probe rounds than a 7% budget affords at this horizon —
         the relative error is still around 0.23 after 200,000 probes. So the
         console's Policy D does not recover the true subspace exactly, and its
@@ -506,6 +505,14 @@ math{font-size:1.05em}
     <div id="commitback"></div>
 
     <div class="row"><button class="btn" id="again" type="button">Run it again</button></div>
+
+    <div class="cta">
+      <p><strong>Want to see how any of this was computed?</strong>
+        The reward model, the update rule behind each policy, why fewer
+        dimensions is cheaper, and the condition a probe has to satisfy —
+        with two calculators you can drag.</p>
+      <button class="btn go" id="methodcta" type="button">Show the maths →</button>
+    </div>
   </div>
 
   <footer>
@@ -552,7 +559,14 @@ const ALL = ORDER.concat(["s-method"]);
 function show(id){
   ALL.forEach(s => $(s).classList.toggle("active", s === id));
   const at = ORDER.indexOf(id);
-  if (id === "s-method") { $("botbar").classList.add("hidden"); return; }
+  if (id === "s-method") {
+    $("botbar").classList.add("hidden");
+    [...$("steps").children].forEach((el,i) =>
+      { el.classList.remove("on"); el.classList.toggle("done", i < 5); });
+    $("methodbtn").classList.add("on");
+    return;
+  }
+  $("methodbtn").classList.remove("on");
   [...$("steps").children].forEach((el,i) => {
     el.classList.toggle("on", i === at);
     el.classList.toggle("done", i < at);
@@ -774,12 +788,16 @@ function esc(s){ return String(s).replace(/[<>&]/g, c => ({"<":"&lt;",">":"&gt;"
 
 /* ---------- method panel ---------- */
 let methodFrom = "s-setup";
-$("methodbtn").onclick = () => {
+function openMethod(){
   const cur = ALL.find(x => $(x).classList.contains("active"));
   if (cur === "s-method") { show(methodFrom); return; }
   methodFrom = cur || "s-setup";
   show("s-method"); calcBeta(); calcCover();
-};
+  const first = document.querySelector("#s-method details");
+  if (first) first.open = true;
+}
+$("methodbtn").onclick = openMethod;
+$("methodcta").onclick = openMethod;
 $("closeMethod").onclick = () => show(methodFrom);
 
 /* beta = sigma*sqrt(dim*log((1+n/lambda)/delta)) + sqrt(lambda)*S, at the
