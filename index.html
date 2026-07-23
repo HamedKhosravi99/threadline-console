@@ -1,0 +1,561 @@
+<title>The 7% Question — Campaign Console</title>
+<style>
+:root{
+  --ground:#F5F6F4; --panel:#FFFFFF; --sunk:#ECEEEA;
+  --ink:#171A19; --ink-2:#4A524E; --ink-3:#7C857F;
+  --line:#D8DCD7; --line-2:#C2C8C1;
+  --amber:#A86A12; --amber-soft:#F2E4CC;
+  --teal:#2A5F63;
+  --up:#2E6B47; --down:#9E3520;
+  --shadow:0 1px 2px rgba(20,26,22,.06),0 8px 24px -12px rgba(20,26,22,.18);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --ground:#0F1311; --panel:#171B19; --sunk:#121614;
+    --ink:#E8EBE7; --ink-2:#A6AEA8; --ink-3:#767E78;
+    --line:#252B27; --line-2:#333A35;
+    --amber:#D89A3E; --amber-soft:#3A2E1A;
+    --teal:#69A9AE;
+    --up:#6BBF8C; --down:#E0836C;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0F1311; --panel:#171B19; --sunk:#121614;
+  --ink:#E8EBE7; --ink-2:#A6AEA8; --ink-3:#767E78;
+  --line:#252B27; --line-2:#333A35;
+  --amber:#D89A3E; --amber-soft:#3A2E1A;
+  --teal:#69A9AE;
+  --up:#6BBF8C; --down:#E0836C;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.7);
+}
+:root[data-theme="light"]{
+  --ground:#F5F6F4; --panel:#FFFFFF; --sunk:#ECEEEA;
+  --ink:#171A19; --ink-2:#4A524E; --ink-3:#7C857F;
+  --line:#D8DCD7; --line-2:#C2C8C1;
+  --amber:#A86A12; --amber-soft:#F2E4CC;
+  --teal:#2A5F63;
+  --up:#2E6B47; --down:#9E3520;
+  --shadow:0 1px 2px rgba(20,26,22,.06),0 8px 24px -12px rgba(20,26,22,.18);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--ground);color:var(--ink);
+  font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 64px}
+
+/* ---- masthead ---- */
+header.top{border-bottom:1px solid var(--line);background:var(--panel)}
+.top-in{max-width:1080px;margin:0 auto;padding:18px 20px 0;
+  display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.brandline{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:26px;letter-spacing:-.022em;font-weight:640}
+h1 .pct{color:var(--amber)}
+.kicker{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.themebtn{border:1px solid var(--line-2);background:transparent;color:var(--ink-2);
+  border-radius:999px;padding:5px 11px;font-size:11.5px;cursor:pointer}
+.themebtn:hover{border-color:var(--amber);color:var(--amber)}
+
+/* stepper: encodes the real classroom sequence */
+.steps{max-width:1080px;margin:0 auto;padding:14px 20px 0;display:flex;gap:2px;overflow-x:auto}
+.step{flex:1 1 0;min-width:96px;padding:7px 2px 10px;border-top:2px solid var(--line);
+  font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
+.step.on{border-top-color:var(--amber);color:var(--amber)}
+.step.done{border-top-color:var(--ink-3);color:var(--ink-2)}
+
+/* ---- panels ---- */
+.screen{display:none;padding-top:26px}
+.screen.active{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen.active{animation:none}}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:20px;box-shadow:var(--shadow)}
+.card + .card{margin-top:16px}
+h2{margin:0 0 4px;font-size:17px;letter-spacing:-.012em;font-weight:620;text-wrap:balance}
+.sub{margin:0 0 16px;color:var(--ink-2);font-size:13.5px;max-width:62ch}
+h3{margin:20px 0 8px;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+
+/* stat tiles */
+.tiles{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:8px;overflow:hidden;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tile{background:var(--panel);padding:11px 13px}
+.tile .lab{font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--ink-3);display:block}
+.tile .val{font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;
+  font-size:19px;font-weight:600;margin-top:3px;display:block;letter-spacing:-.02em}
+.tile .val.up{color:var(--up)} .tile .val.down{color:var(--down)}
+
+/* policy chooser */
+.picks{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(228px,1fr))}
+.pick{position:relative;border:1px solid var(--line-2);border-radius:9px;padding:13px 14px;
+  background:var(--panel);cursor:pointer;transition:border-color .15s,background .15s}
+.pick:hover{border-color:var(--amber)}
+.pick input{position:absolute;opacity:0;width:0;height:0}
+.pick.sel{border-color:var(--amber);background:var(--amber-soft)}
+.pick .tag{font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.12em;
+  color:var(--ink-3)}
+.pick.sel .tag{color:var(--amber)}
+.pick .nm{font-weight:620;font-size:15px;margin:2px 0 4px}
+.pick .ds{font-size:12.5px;color:var(--ink-2);line-height:1.45}
+.pick:focus-within{outline:2px solid var(--amber);outline-offset:2px}
+
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative;border:1px solid var(--line-2);border-radius:7px;
+  padding:8px 15px;cursor:pointer;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.seg input{position:absolute;opacity:0;width:0;height:0}
+.seg label.sel{border-color:var(--amber);background:var(--amber-soft);color:var(--amber)}
+.seg label.off{opacity:.35;cursor:not-allowed}
+.seg label:focus-within{outline:2px solid var(--amber);outline-offset:2px}
+
+textarea,input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--line-2);
+  border-radius:8px;background:var(--sunk);color:var(--ink);font:inherit;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--amber);outline-offset:1px;border-color:transparent}
+
+.btn{font:inherit;font-weight:560;padding:11px 20px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--line-2);background:var(--panel);color:var(--ink)}
+.btn:hover{border-color:var(--amber);color:var(--amber)}
+.btn.go{background:var(--amber);border-color:var(--amber);color:#fff}
+:root[data-theme="dark"] .btn.go,
+@media (prefers-color-scheme:dark){.btn.go{color:#14100A}}
+.btn.go:hover{filter:brightness(1.07);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+
+/* run view */
+.runwrap{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:860px){.runwrap{grid-template-columns:1.35fr 1fr}}
+canvas{width:100%;height:auto;display:block}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-3);text-align:right;font-weight:500;
+  padding:0 0 7px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:7px 0;border-bottom:1px solid var(--line);text-align:right;
+  font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+td.up{color:var(--up)} td.down{color:var(--down)}
+tr.me td{background:var(--amber-soft)}
+.chip{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:10px;
+  letter-spacing:.06em;padding:2px 7px;border-radius:999px;border:1px solid currentColor}
+.chip.alarm{color:var(--amber)}
+
+.memo{border-left:3px solid var(--amber);padding:2px 0 2px 16px;margin:16px 0}
+.memo p{margin:0 0 11px;max-width:64ch}
+.q{font-weight:620;color:var(--amber);max-width:60ch}
+.note{color:var(--ink-3);font-size:12.5px;max-width:68ch}
+footer{border-top:1px solid var(--line);margin-top:34px;padding-top:16px;
+  display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:var(--ink-3);font-size:12px}
+select{padding:6px 9px;border:1px solid var(--line-2);border-radius:7px;
+  background:var(--panel);color:var(--ink);font:inherit;font-size:12.5px}
+.hidden{display:none}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brandline">
+      <h1>The <span class="pct">7%</span> Question</h1>
+      <span class="kicker">Threadline · Autumn Edit console</span>
+    </div>
+    <button class="themebtn" id="themebtn" type="button">Theme</button>
+  </div>
+  <nav class="steps" id="steps" aria-label="Progress">
+    <div class="step on" data-s="s-setup">1 Configure</div>
+    <div class="step" data-s="s-commit">2 Commit</div>
+    <div class="step" data-s="s-run">3 Campaign</div>
+    <div class="step" data-s="s-audit">4 Model risk</div>
+    <div class="step" data-s="s-report">5 Debrief</div>
+  </nav>
+</header>
+
+<main class="wrap">
+
+<!-- 1 ---------------------------------------------------------------->
+<section id="s-setup" class="screen active">
+  <div class="card">
+    <h2>The campaign you are about to run</h2>
+    <p class="sub">Nine days. Every recommendation is a decision. You may spend
+      up to <strong>7% of traffic</strong> on deliberately varied recommendations
+      to learn what is changing — or none of it.</p>
+    <div class="tiles" id="brief"></div>
+  </div>
+
+  <div class="card">
+    <h2>Choose a policy</h2>
+    <p class="sub">All four personalise every recommendation. They differ only in
+      what they remember, whether they pay for information, and how they react
+      to change.</p>
+    <div class="picks" id="picks"></div>
+
+    <h3>Exploration rate</h3>
+    <div class="seg" id="probes"></div>
+    <p class="note" id="probenote" style="margin-top:9px"></p>
+
+    <div class="row"><button class="btn go" id="toCommit" type="button">Continue to commitment →</button></div>
+  </div>
+</section>
+
+<!-- 2 ---------------------------------------------------------------->
+<section id="s-commit" class="screen">
+  <div class="card">
+    <h2>Commit before you see anything</h2>
+    <p class="sub">This is the point of the exercise. Write down what you expect
+      and the number that would make you stop, while you still have no outcome to
+      rationalise against.</p>
+
+    <h3>What do you predict?</h3>
+    <textarea id="pred" rows="3" placeholder="e.g. we beat the control cell by 12–16 bp, with a dip after any structural change"></textarea>
+
+    <h3>Your stop condition — give a number</h3>
+    <input type="text" id="stop" placeholder="e.g. halt if we trail control by more than 3 bp on any single day">
+
+    <div class="row">
+      <button class="btn" id="backSetup" type="button">← Reconfigure</button>
+      <button class="btn go" id="lockIn" type="button">Lock it in and run the campaign →</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3 ---------------------------------------------------------------->
+<section id="s-run" class="screen">
+  <div class="card">
+    <h2 id="runhead">Day 1 of 9</h2>
+    <p class="sub">Performance is measured against the control cell, which runs
+      the incumbent fixed policy throughout.</p>
+    <div class="tiles" id="runtiles"></div>
+
+    <div class="runwrap" style="margin-top:16px">
+      <div>
+        <h3>Advantage over control</h3>
+        <canvas id="chart" width="720" height="300" role="img"
+                aria-label="Daily advantage over the control cell"></canvas>
+      </div>
+      <div>
+        <h3>Day by day</h3>
+        <div class="tblwrap">
+          <table id="daytbl">
+            <thead><tr><th>Day</th><th>Forgone</th><th>vs control</th><th>Probe</th><th>Signal</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="btn go" id="nextDay" type="button">Reveal day 2 →</button>
+      <button class="btn" id="switchPol" type="button">Change policy now — costs 0.9 bp</button>
+    </div>
+  </div>
+</section>
+
+<!-- 4 ---------------------------------------------------------------->
+<section id="s-audit" class="screen">
+  <div class="card">
+    <h2>Model risk memorandum</h2>
+    <p class="sub">From M. Reid, Model Risk — received Thursday, 07:40.</p>
+    <div class="memo" id="memo"></div>
+    <div class="row"><button class="btn go" id="toReport" type="button">Continue to the debrief →</button></div>
+  </div>
+</section>
+
+<!-- 5 ---------------------------------------------------------------->
+<section id="s-report" class="screen">
+  <div class="card">
+    <h2 id="rephead">Debrief</h2>
+    <p class="sub" id="repsub"></p>
+    <div class="tiles" id="reptiles"></div>
+
+    <h3>Every option, ranked after the fact</h3>
+    <div class="tblwrap">
+      <table id="ranktbl">
+        <thead><tr><th>Option</th><th>Forgone bp / round</th><th>Gap to best</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:12px">Ranking options after seeing the
+      outcome is not the same as choosing well in advance. The question for the
+      room is whether Wednesday's evidence supported your choice — not whether
+      the world happened to co-operate.</p>
+
+    <h3>What you committed to</h3>
+    <div id="commitback"></div>
+
+    <div class="row"><button class="btn" id="again" type="button">Run it again</button></div>
+  </div>
+
+  <footer>
+    <label>Scenario: <select id="scen"></select></label>
+    <button class="btn" id="rand" type="button" style="padding:6px 12px;font-size:12.5px">Randomise</button>
+    <span>Trajectories are precomputed from the case's own policy code — this page replays, it does not simulate.</span>
+  </footer>
+</section>
+
+<footer id="botbar">
+  <label>Instructor — scenario: <select id="scen2"></select></label>
+  <button class="btn" id="rand2" type="button" style="padding:6px 12px;font-size:12.5px">Randomise (hidden)</button>
+  <span>Threadline is fictional. Catalogue and click-through levels derive from a public production log.</span>
+</footer>
+</main>
+
+<script>
+const BANK = {"meta":{"rounds":4100,"blocks":9,"impressions":41000000,"revenue_per_click":1.85,"bp_to_usd":7585.0,"probe_choices":[0.0,0.02,0.05,0.07],"note":"Precomputed from the same policy code that produced the exhibits. The browser replays; it does not simulate."},"scenarios":{"S1_stable":{"label":"Stable structure","description":"Customer preferences hold their shape for the whole campaign.  Nothing needs to be relearned.","restricted_probes":false,"control":{"regret":[8.682,0.903,0.0,0.984,10.541,15.178,14.813,11.112,19.56]},"policies":{"A":{"default":{"regret":[8.216,1.038,6.692,5.563,3.133,0.071,7.062,5.968,4.483],"probe_share":0.0,"alarms":[],"repeat_rate":0.5143,"coverage":11.76,"total_bp":4.692}},"B":{"default":{"regret":[8.977,2.777,7.855,5.912,3.874,1.093,5.676,5.182,5.671],"probe_share":0.0,"alarms":[],"repeat_rate":0.4462,"coverage":16.98,"total_bp":5.225}},"C":{"default":{"regret":[7.798,0.898,7.092,8.165,2.743,0.15,7.813,5.512,4.029],"probe_share":0.0,"alarms":[],"repeat_rate":0.4855,"coverage":15.59,"total_bp":4.912}},"D":{"0.00":{"regret":[9.404,1.235,0.779,1.54,11.308,16.123,4.291,1.52,4.544],"probe_share":0.0,"alarms":[],"repeat_rate":0.898,"coverage":2.29,"total_bp":5.637},"0.02":{"regret":[10.165,1.979,0.981,2.599,11.977,16.803,6.253,2.553,6.652],"probe_share":0.02,"alarms":[],"repeat_rate":0.8395,"coverage":4.05,"total_bp":6.661},"0.05":{"regret":[10.939,3.078,1.677,2.507,6.819,2.54,2.41,3.587,3.365],"probe_share":0.05,"alarms":[680],"repeat_rate":0.8275,"coverage":3.76,"total_bp":4.103},"0.07":{"regret":[8.828,3.419,2.036,2.846,4.416,2.75,4.01,3.578,3.709],"probe_share":0.0715,"alarms":[420],"repeat_rate":0.7543,"coverage":3.95,"total_bp":3.955}}}},"S2_moderate":{"label":"Moderate, learnable change","description":"Two structural shifts, both at scheduled business boundaries, with long segments in between.","restricted_probes":false,"control":{"regret":[55.005,47.609,37.943,26.658,12.128,17.852,36.913,53.417,30.049]},"policies":{"A":{"default":{"regret":[8.321,1.831,2.037,18.043,10.15,12.808,6.185,7.828,5.503],"probe_share":0.0,"alarms":[],"repeat_rate":0.5589,"coverage":10.71,"total_bp":8.078}},"B":{"default":{"regret":[8.656,3.885,3.863,16.255,7.702,8.593,12.178,7.901,6.677],"probe_share":0.0,"alarms":[],"repeat_rate":0.4835,"coverage":14.0,"total_bp":8.412}},"C":{"default":{"regret":[8.257,2.153,2.006,9.414,4.169,3.654,9.22,3.877,5.116],"probe_share":0.0,"alarms":[],"repeat_rate":0.4938,"coverage":14.93,"total_bp":5.318}},"D":{"0.00":{"regret":[17.222,14.248,18.867,8.398,5.461,2.664,5.53,17.028,2.068],"probe_share":0.0,"alarms":[],"repeat_rate":0.9524,"coverage":2.32,"total_bp":10.168},"0.02":{"regret":[15.773,1.02,1.517,8.212,6.486,5.653,8.693,4.013,1.524],"probe_share":0.02,"alarms":[3000],"repeat_rate":0.8439,"coverage":3.8,"total_bp":5.878},"0.05":{"regret":[18.841,13.573,2.522,12.787,5.914,3.529,8.781,18.433,4.277],"probe_share":0.05,"alarms":[1660],"repeat_rate":0.799,"coverage":3.93,"total_bp":9.852},"0.07":{"regret":[15.49,3.23,2.944,8.83,6.531,6.567,10.515,10.785,2.463],"probe_share":0.0715,"alarms":[168,1442,2842,2982],"repeat_rate":0.6992,"coverage":4.37,"total_bp":7.484}}}},"S3_frequent":{"label":"Frequent change","description":"Eight shifts across the campaign: segments are too short to repay the cost of relearning.","restricted_probes":false,"control":{"regret":[36.472,12.335,16.688,26.056,25.419,27.277,33.14,20.513,24.546]},"policies":{"A":{"default":{"regret":[7.174,10.141,5.226,6.274,8.837,5.884,7.117,2.706,9.97],"probe_share":0.0,"alarms":[],"repeat_rate":0.5084,"coverage":11.9,"total_bp":7.037}},"B":{"default":{"regret":[8.439,10.159,6.101,7.944,7.79,6.225,1.949,1.793,7.931],"probe_share":0.0,"alarms":[],"repeat_rate":0.4496,"coverage":15.56,"total_bp":6.483}},"C":{"default":{"regret":[7.476,10.081,5.717,10.618,4.955,5.94,10.706,13.82,5.675],"probe_share":0.0,"alarms":[],"repeat_rate":0.3081,"coverage":19.68,"total_bp":8.331}},"D":{"0.00":{"regret":[38.474,8.371,10.688,0.976,2.689,0.946,4.724,3.264,6.958],"probe_share":0.0,"alarms":[],"repeat_rate":0.88,"coverage":2.85,"total_bp":8.57},"0.02":{"regret":[36.119,6.962,6.129,3.06,4.399,1.758,3.677,15.687,4.099],"probe_share":0.02,"alarms":[3000],"repeat_rate":0.7948,"coverage":4.37,"total_bp":9.102},"0.05":{"regret":[36.66,10.707,5.896,2.72,4.251,2.443,9.307,10.756,8.998],"probe_share":0.05,"alarms":[660,2160,3200,3940],"repeat_rate":0.7441,"coverage":4.63,"total_bp":10.195},"0.07":{"regret":[36.641,2.751,4.152,2.598,4.955,2.406,5.797,17.313,3.526],"probe_share":0.0715,"alarms":[378],"repeat_rate":0.7214,"coverage":4.1,"total_bp":8.906}}}},"S4_weak_structure":{"label":"Weak low-dimensional structure","description":"Preferences move, but the moving part is small relative to the stable core: little to gain from tracking a subspace.","restricted_probes":false,"control":{"regret":[24.72,7.011,0.839,8.018,3.788,0.175,9.981,34.835,25.796]},"policies":{"A":{"default":{"regret":[9.984,4.911,5.312,5.107,4.02,2.959,2.341,9.483,11.934],"probe_share":0.0,"alarms":[],"repeat_rate":0.4467,"coverage":12.39,"total_bp":6.227}},"B":{"default":{"regret":[10.893,5.588,6.972,6.733,5.232,5.837,3.751,7.013,0.007],"probe_share":0.0,"alarms":[],"repeat_rate":0.3589,"coverage":16.46,"total_bp":5.782}},"C":{"default":{"regret":[10.312,5.208,5.426,9.239,3.696,3.981,8.74,1.429,0.108],"probe_share":0.0,"alarms":[],"repeat_rate":0.2857,"coverage":16.51,"total_bp":5.351}},"D":{"0.00":{"regret":[12.556,6.811,5.992,15.747,13.055,10.902,9.406,24.772,14.094],"probe_share":0.0,"alarms":[],"repeat_rate":0.8917,"coverage":3.2,"total_bp":12.591},"0.02":{"regret":[10.61,2.877,2.38,2.257,2.2,1.783,5.032,12.688,13.464],"probe_share":0.02,"alarms":[2950],"repeat_rate":0.8444,"coverage":4.0,"total_bp":5.919},"0.05":{"regret":[9.466,3.042,6.624,2.39,5.923,2.474,5.696,2.256,1.934],"probe_share":0.05,"alarms":[2300],"repeat_rate":0.7094,"coverage":4.07,"total_bp":4.424},"0.07":{"regret":[9.437,4.508,2.854,7.412,5.398,2.167,4.48,12.948,4.428],"probe_share":0.0715,"alarms":[1456],"repeat_rate":0.708,"coverage":3.98,"total_bp":5.959}}}},"S5_restricted_probes":{"label":"Restricted probe coverage","description":"The same change pattern as S2, but merchandising rules freeze the price mix and contracted placements, so probes cannot excite those directions.","restricted_probes":true,"control":{"regret":[55.005,47.609,37.943,26.658,12.128,17.852,36.913,53.417,30.049]},"policies":{"A":{"default":{"regret":[8.321,1.831,2.037,18.043,10.15,12.808,6.185,7.828,5.503],"probe_share":0.0,"alarms":[],"repeat_rate":0.5589,"coverage":10.71,"total_bp":8.078}},"B":{"default":{"regret":[8.656,3.885,3.863,16.255,7.702,8.593,12.178,7.901,6.677],"probe_share":0.0,"alarms":[],"repeat_rate":0.4835,"coverage":14.0,"total_bp":8.412}},"C":{"default":{"regret":[8.257,2.153,2.006,9.414,4.169,3.654,9.22,3.877,5.116],"probe_share":0.0,"alarms":[],"repeat_rate":0.4938,"coverage":14.93,"total_bp":5.318}},"D":{"0.00":{"regret":[17.222,14.248,18.867,8.398,5.461,2.664,5.53,17.028,2.068],"probe_share":0.0,"alarms":[],"repeat_rate":0.9524,"coverage":2.32,"total_bp":10.168},"0.02":{"regret":[7.716,1.41,1.539,15.188,5.76,5.51,15.434,9.433,2.48],"probe_share":0.02,"alarms":[],"repeat_rate":0.808,"coverage":4.32,"total_bp":7.162},"0.05":{"regret":[18.632,15.542,19.205,7.991,7.097,4.24,2.902,6.29,2.24],"probe_share":0.05,"alarms":[],"repeat_rate":0.7753,"coverage":4.02,"total_bp":9.354},"0.07":{"regret":[10.724,3.778,3.089,10.98,6.608,6.892,9.416,6.664,10.375],"probe_share":0.0715,"alarms":[],"repeat_rate":0.7729,"coverage":3.8,"total_bp":7.613}}}},"S6_rank_surprise":{"label":"Higher true rank","description":"Preferences are governed by more factors than the team assumed, so a rank-4 model is misspecified.","restricted_probes":false,"control":{"regret":[20.312,21.807,20.898,0.001,1.406,10.453,64.379,49.963,49.766]},"policies":{"A":{"default":{"regret":[11.413,3.036,2.713,3.77,5.692,5.039,0.1,0.0,0.431],"probe_share":0.0,"alarms":[],"repeat_rate":0.6938,"coverage":9.49,"total_bp":3.579}},"B":{"default":{"regret":[12.194,5.019,5.318,4.505,6.902,6.377,0.0,0.0,0.723],"probe_share":0.0,"alarms":[],"repeat_rate":0.6058,"coverage":12.73,"total_bp":4.562}},"C":{"default":{"regret":[11.461,2.941,2.815,11.796,5.779,5.664,8.383,3.373,2.443],"probe_share":0.0,"alarms":[],"repeat_rate":0.5231,"coverage":16.88,"total_bp":6.074}},"D":{"0.00":{"regret":[0.986,0.765,0.978,3.203,1.191,3.044,32.686,11.955,16.062],"probe_share":0.0,"alarms":[],"repeat_rate":0.9419,"coverage":2.51,"total_bp":7.867},"0.02":{"regret":[1.711,1.229,1.575,23.433,8.329,3.5,5.09,1.236,1.661],"probe_share":0.02,"alarms":[],"repeat_rate":0.8905,"coverage":3.61,"total_bp":5.309},"0.05":{"regret":[2.422,2.299,2.024,7.999,1.957,4.081,3.32,1.761,2.124],"probe_share":0.05,"alarms":[2520,2840,3320],"repeat_rate":0.859,"coverage":3.12,"total_bp":3.11},"0.07":{"regret":[3.333,2.939,2.537,9.96,2.2,3.996,7.053,2.978,2.402],"probe_share":0.0715,"alarms":[812,3570],"repeat_rate":0.8031,"coverage":3.32,"total_bp":4.155}}}},"S7_noisy":{"label":"Noisy reward","description":"Traffic is noisier than planning assumed, so every estimate takes longer to sharpen.","restricted_probes":false,"control":{"regret":[55.005,47.609,37.943,26.658,12.128,17.852,36.913,53.417,30.049]},"policies":{"A":{"default":{"regret":[17.345,6.872,5.366,16.096,8.887,12.257,4.988,13.444,5.384],"probe_share":0.0,"alarms":[],"repeat_rate":0.5272,"coverage":14.0,"total_bp":10.072}},"B":{"default":{"regret":[18.829,10.645,9.11,14.301,7.123,10.896,8.649,12.184,5.234],"probe_share":0.0,"alarms":[],"repeat_rate":0.3435,"coverage":19.05,"total_bp":10.776}},"C":{"default":{"regret":[16.874,7.655,5.893,10.736,6.477,7.742,15.891,6.506,8.651],"probe_share":0.0,"alarms":[],"repeat_rate":0.3272,"coverage":21.76,"total_bp":9.603}},"D":{"0.00":{"regret":[17.944,14.943,19.494,6.308,7.046,5.242,10.042,5.221,9.633],"probe_share":0.0,"alarms":[],"repeat_rate":0.8878,"coverage":2.78,"total_bp":10.656},"0.02":{"regret":[16.676,1.649,1.777,6.525,5.544,6.459,12.969,10.807,7.306],"probe_share":0.02,"alarms":[],"repeat_rate":0.7792,"coverage":4.54,"total_bp":7.744},"0.05":{"regret":[11.864,2.973,2.584,12.636,7.141,10.002,8.681,7.032,4.999],"probe_share":0.05,"alarms":[],"repeat_rate":0.7634,"coverage":4.54,"total_bp":7.546},"0.07":{"regret":[15.234,3.463,3.571,10.808,7.873,7.93,9.719,7.166,4.629],"probe_share":0.0715,"alarms":[],"repeat_rate":0.767,"coverage":3.93,"total_bp":7.822}}}},"S10_drift":{"label":"Continuous drift, no boundaries","description":"Taste moves gradually all campaign long -- a trend, not an event.  There is no boundary to reset on and no stable structure to relearn.","restricted_probes":false,"control":{"regret":[14.702,4.071,25.147,25.168,37.886,18.452,44.205,19.115,39.73]},"policies":{"A":{"default":{"regret":[7.795,6.952,19.926,5.43,2.092,0.686,14.799,12.549,3.608],"probe_share":0.0,"alarms":[],"repeat_rate":0.6763,"coverage":9.05,"total_bp":8.204}},"B":{"default":{"regret":[8.709,7.656,17.71,6.143,2.292,0.686,10.685,9.946,6.753],"probe_share":0.0,"alarms":[],"repeat_rate":0.5628,"coverage":12.29,"total_bp":7.843}},"C":{"default":{"regret":[7.104,7.861,17.285,7.555,20.32,15.667,6.56,9.889,6.277],"probe_share":0.0,"alarms":[],"repeat_rate":0.4157,"coverage":16.46,"total_bp":10.948}},"D":{"0.00":{"regret":[15.677,4.357,10.596,5.564,18.264,1.247,6.358,3.228,1.977],"probe_share":0.0,"alarms":[],"repeat_rate":0.9183,"coverage":2.44,"total_bp":7.478},"0.02":{"regret":[16.386,4.851,9.324,3.67,15.612,1.504,5.155,3.822,5.694],"probe_share":0.02,"alarms":[],"repeat_rate":0.8822,"coverage":3.46,"total_bp":7.338},"0.05":{"regret":[14.897,7.967,2.493,4.681,12.078,2.583,22.361,3.478,11.281],"probe_share":0.05,"alarms":[680,3400],"repeat_rate":0.8229,"coverage":3.73,"total_bp":9.09},"0.07":{"regret":[13.989,6.373,15.487,5.953,4.536,3.079,6.675,4.988,10.577],"probe_share":0.0715,"alarms":[420,1722,1974,4004],"repeat_rate":0.7817,"coverage":3.71,"total_bp":7.964}}}},"S9_unscheduled":{"label":"Frequent, unscheduled change","description":"Six shifts driven by trend and inventory churn, none of which lands on a boundary the business planned. Scheduled resets fire at the wrong moments.","restricted_probes":false,"control":{"regret":[1.458,20.608,14.583,13.881,30.654,9.575,27.134,15.993,43.31]},"policies":{"A":{"default":{"regret":[10.851,3.677,3.468,3.018,0.0,0.658,13.015,8.897,8.474],"probe_share":0.0,"alarms":[],"repeat_rate":0.6785,"coverage":7.98,"total_bp":5.782}},"B":{"default":{"regret":[11.256,4.788,5.134,3.717,0.0,3.202,6.889,6.878,1.428],"probe_share":0.0,"alarms":[],"repeat_rate":0.6167,"coverage":11.68,"total_bp":4.81}},"C":{"default":{"regret":[10.809,4.554,4.231,8.563,0.0,1.958,12.977,7.227,1.922],"probe_share":0.0,"alarms":[],"repeat_rate":0.5611,"coverage":12.78,"total_bp":5.804}},"D":{"0.00":{"regret":[2.278,19.058,12.943,15.002,31.434,10.905,25.395,10.043,1.362],"probe_share":0.0,"alarms":[],"repeat_rate":0.9075,"coverage":2.49,"total_bp":14.271},"0.02":{"regret":[2.735,19.951,12.757,13.265,23.728,10.726,22.697,5.355,6.951],"probe_share":0.02,"alarms":[],"repeat_rate":0.8014,"coverage":4.02,"total_bp":13.131},"0.05":{"regret":[2.624,4.324,5.262,10.755,20.044,2.486,10.25,11.19,5.007],"probe_share":0.05,"alarms":[2620],"repeat_rate":0.8343,"coverage":3.34,"total_bp":7.994},"0.07":{"regret":[2.633,5.323,5.795,11.678,26.562,11.59,15.551,7.999,10.982],"probe_share":0.0715,"alarms":[518,1722,2786,4074],"repeat_rate":0.7402,"coverage":3.95,"total_bp":10.901}}}},"S8_realised":{"label":"Event-aligned and unexpected change","description":"One shift lands on the scheduled catalogue launch; a second arrives in the middle of day 5, aligned with no planned event.","restricted_probes":false,"control":{"regret":[8.48,17.122,9.96,32.805,13.676,0.318,12.405,30.281,11.724]},"policies":{"A":{"default":{"regret":[11.46,0.524,0.218,10.091,11.669,7.583,6.44,3.389,4.969],"probe_share":0.0,"alarms":[],"repeat_rate":0.5253,"coverage":12.0,"total_bp":6.261}},"B":{"default":{"regret":[12.105,1.288,3.22,10.584,10.588,5.389,5.834,3.48,5.814],"probe_share":0.0,"alarms":[],"repeat_rate":0.4072,"coverage":16.56,"total_bp":6.479}},"C":{"default":{"regret":[10.999,0.481,0.278,11.198,6.254,4.839,6.787,6.482,5.09],"probe_share":0.0,"alarms":[],"repeat_rate":0.4355,"coverage":17.1,"total_bp":5.823}},"D":{"0.00":{"regret":[9.921,17.693,10.887,16.164,9.104,1.573,11.199,8.917,2.235],"probe_share":0.0,"alarms":[],"repeat_rate":0.8734,"coverage":2.9,"total_bp":9.747},"0.02":{"regret":[10.157,18.448,10.592,20.373,7.998,1.803,7.744,3.772,3.598],"probe_share":0.02,"alarms":[],"repeat_rate":0.8185,"coverage":4.07,"total_bp":9.392},"0.05":{"regret":[11.111,18.657,11.861,13.57,8.759,3.354,7.215,3.913,2.566],"probe_share":0.05,"alarms":[],"repeat_rate":0.8222,"coverage":4.02,"total_bp":9.005},"0.07":{"regret":[11.201,18.898,13.93,16.075,6.532,2.37,3.179,7.363,6.495],"probe_share":0.0715,"alarms":[2128],"repeat_rate":0.7124,"coverage":4.27,"total_bp":9.565}}}}}};
+
+const POL = {
+  A:{nm:"Accumulate", ds:"Use the whole history. Nothing is discarded, nothing is tuned."},
+  B:{nm:"Forget", ds:"Let old observations fade at a chosen rate. Nothing has to fire correctly."},
+  C:{nm:"Reset", ds:"Wipe memory at boundaries the business already knows about."},
+  D:{nm:"Probe and Relearn", ds:"Pay for deliberately varied traffic, learn the structure, detect when it moves."}
+};
+const S = {scen:null, pol:"A", probe:"0.05", day:0, switched:false, cost:0, hist:[]};
+const $ = id => document.getElementById(id);
+const f1 = x => (x==null||isNaN(x)) ? "—" : x.toFixed(1);
+const f2 = x => (x==null||isNaN(x)) ? "—" : x.toFixed(2);
+
+/* ---------- theme ---------- */
+$("themebtn").onclick = () => {
+  const cur = document.documentElement.getAttribute("data-theme")
+    || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light");
+  document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+  if (S.hist.length) draw();
+};
+
+/* ---------- navigation ---------- */
+const ORDER = ["s-setup","s-commit","s-run","s-audit","s-report"];
+function show(id){
+  ORDER.forEach(s => $(s).classList.toggle("active", s === id));
+  const at = ORDER.indexOf(id);
+  [...$("steps").children].forEach((el,i) => {
+    el.classList.toggle("on", i === at);
+    el.classList.toggle("done", i < at);
+  });
+  $("botbar").classList.toggle("hidden", id === "s-report");
+  scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ---------- setup ---------- */
+function arm(){
+  const sc = BANK.scenarios[S.scen];
+  return S.pol === "D" ? sc.policies.D[S.probe] : sc.policies[S.pol].default;
+}
+function renderBrief(){
+  const m = BANK.meta;
+  $("brief").innerHTML = [
+    ["Campaign", "9 days"],
+    ["Recommendations", (m.impressions/1e6).toFixed(0) + "M"],
+    ["Decision rounds", m.rounds.toLocaleString()],
+    ["1 basis point is worth", "$" + Math.round(m.bp_to_usd).toLocaleString()],
+    ["Exploration ceiling", "7%"],
+    ["Fallback must run in", "30 min"]
+  ].map(r => `<div class="tile"><span class="lab">${r[0]}</span><span class="val">${r[1]}</span></div>`).join("");
+}
+function renderPicks(){
+  $("picks").innerHTML = Object.keys(POL).map(k => `
+    <label class="pick ${k===S.pol?"sel":""}" data-k="${k}">
+      <input type="radio" name="pol" value="${k}" ${k===S.pol?"checked":""}>
+      <span class="tag">POLICY ${k}</span>
+      <div class="nm">${POL[k].nm}</div>
+      <div class="ds">${POL[k].ds}</div>
+    </label>`).join("");
+  $("picks").querySelectorAll("input").forEach(i => i.onchange = e => {
+    S.pol = e.target.value; renderPicks(); renderProbes();
+  });
+}
+function renderProbes(){
+  const on = S.pol === "D";
+  $("probes").innerHTML = BANK.meta.probe_choices.map(p => {
+    const k = p.toFixed(2);
+    return `<label class="seg-l ${k===S.probe&&on?"sel":""} ${on?"":"off"}">
+      <input type="radio" name="pr" value="${k}" ${k===S.probe?"checked":""} ${on?"":"disabled"}>
+      ${Math.round(p*100)}%</label>`;
+  }).join("").replace(/class="seg-l /g,'class="');
+  $("probes").querySelectorAll("input").forEach(i => i.onchange = e => {
+    S.probe = e.target.value; renderProbes();
+  });
+  $("probenote").textContent = on
+    ? "Every probe round forgoes the best available recommendation for a whole slice of traffic. The cost is immediate and countable; the benefit is deferred and uncertain."
+    : "Only Probe and Relearn spends traffic on deliberate exploration. The other three learn from traffic they were going to serve anyway.";
+}
+
+/* ---------- run ---------- */
+function revealDay(){
+  const sc = BANK.scenarios[S.scen], a = arm(), B = BANK.meta.blocks;
+  if (S.day >= B) return;
+  const d = S.day, rpd = BANK.meta.rounds / B;
+  const alarms = (a.alarms||[]).filter(t => t >= d*rpd && t < (d+1)*rpd);
+  S.hist.push({
+    day:d+1, regret:a.regret[d], vs: sc.control.regret[d] - a.regret[d],
+    probe:a.probe_share, alarms:alarms.length
+  });
+  S.day++;
+  renderRun();
+}
+function renderRun(){
+  const B = BANK.meta.blocks;
+  $("runhead").textContent = `Day ${S.day} of ${B}`;
+  const n = S.hist.length || 1;
+  const tot = S.hist.reduce((s,h)=>s+h.regret,0)/n + S.cost;
+  const gain = S.hist.reduce((s,h)=>s+h.vs,0)/n;
+  const alarms = S.hist.reduce((s,h)=>s+h.alarms,0);
+  $("runtiles").innerHTML = [
+    ["Policy", S.pol + (S.pol==="D" ? " @ "+Math.round(parseFloat(S.probe)*100)+"%" : "")],
+    ["Mean forgone", f1(tot)+" bp"],
+    ["vs control", (gain>=0?"+":"")+f1(gain)+" bp", gain>=0?"up":"down"],
+    ["Change alarms", String(alarms)],
+    ["Switching cost", f1(S.cost)+" bp"]
+  ].map(r => `<div class="tile"><span class="lab">${r[0]}</span><span class="val ${r[2]||""}">${r[1]}</span></div>`).join("");
+
+  $("daytbl").querySelector("tbody").innerHTML = S.hist.map(h => `
+    <tr><td>${h.day}</td><td>${f1(h.regret)}</td>
+    <td class="${h.vs>=0?"up":"down"}">${h.vs>=0?"+":""}${f1(h.vs)}</td>
+    <td>${Math.round(h.probe*100)}%</td>
+    <td>${h.alarms ? '<span class="chip alarm">'+h.alarms+' alarm</span>' : "·"}</td></tr>`).join("");
+
+  $("nextDay").textContent = S.day >= B ? "See the model-risk memo →" : `Reveal day ${S.day+1} →`;
+  $("switchPol").disabled = S.switched || S.day >= B;
+  draw();
+}
+function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function draw(){
+  const c = $("chart"), ctx = c.getContext("2d");
+  const dpr = devicePixelRatio || 1, W = c.clientWidth || 720, H = 300;
+  c.width = W*dpr; c.height = H*dpr; c.style.height = H+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  const B = BANK.meta.blocks, pad = {l:44,r:14,t:16,b:26};
+  const vals = S.hist.map(h => h.vs);
+  const hi = Math.max(2, ...vals), lo = Math.min(-2, ...vals);
+  const x = i => pad.l + (W-pad.l-pad.r) * (B<2?0:i/(B-1));
+  const y = v => pad.t + (H-pad.t-pad.b) * ((hi-v)/(hi-lo));
+
+  ctx.strokeStyle = css("--line"); ctx.lineWidth = 1;
+  ctx.font = "10px ui-monospace,Menlo,monospace"; ctx.fillStyle = css("--ink-3");
+  for (let k=0;k<=4;k++){
+    const v = lo + (hi-lo)*k/4, yy = Math.round(y(v))+.5;
+    ctx.beginPath(); ctx.moveTo(pad.l,yy); ctx.lineTo(W-pad.r,yy); ctx.stroke();
+    ctx.textAlign="right"; ctx.fillText(v.toFixed(0), pad.l-7, yy+3);
+  }
+  ctx.strokeStyle = css("--ink-3"); ctx.setLineDash([3,3]);
+  const y0 = Math.round(y(0))+.5;
+  ctx.beginPath(); ctx.moveTo(pad.l,y0); ctx.lineTo(W-pad.r,y0); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.textAlign="left"; ctx.fillText("control", pad.l+4, y0-5);
+
+  ctx.textAlign="center";
+  for (let i=0;i<B;i++) ctx.fillText(String(i+1), x(i), H-8);
+
+  if (!vals.length) return;
+  const amber = css("--amber");
+  ctx.beginPath(); ctx.moveTo(x(0), y0);
+  vals.forEach((v,i)=>ctx.lineTo(x(i), y(v)));
+  ctx.lineTo(x(vals.length-1), y0); ctx.closePath();
+  ctx.fillStyle = amber + "22"; ctx.fill();
+
+  ctx.beginPath(); vals.forEach((v,i)=> i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));
+  ctx.strokeStyle = amber; ctx.lineWidth = 2; ctx.stroke();
+
+  S.hist.forEach((h,i)=>{ if(h.alarms){
+    ctx.beginPath(); ctx.arc(x(i), y(h.vs), 6, 0, 7); ctx.strokeStyle = amber;
+    ctx.lineWidth = 1; ctx.stroke(); }});
+  const li = vals.length-1;
+  ctx.beginPath(); ctx.arc(x(li), y(vals[li]), 4, 0, 7);
+  ctx.fillStyle = amber; ctx.fill();
+  ctx.fillStyle = css("--panel"); ctx.beginPath();
+  ctx.arc(x(li), y(vals[li]), 1.6, 0, 7); ctx.fill();
+}
+
+/* ---------- audit ---------- */
+function renderMemo(){
+  const sc = BANK.scenarios[S.scen], r = sc.restricted_probes;
+  $("memo").innerHTML =
+    (S.pol!=="D" ? `<p>Your policy does not depend on deliberate probes, so what
+      follows does not bind on your recommendation directly. It binds on the
+      alternative you rejected — and the board will ask whether you rejected it
+      for this reason or by luck.</p>` : "") +
+    `<p>Of the 20 product-attribute directions our model uses, the probe design
+      as run could excite only <strong>${r?12:20}</strong>. ` +
+    (r ? `The remaining <strong>8</strong> received no deliberate variation at
+      all — brand-safety rules, contractual placements and the merchandising
+      plan held them fixed.</p>`
+       : `Coverage happened to be complete this time. Nobody checked before
+      committing.</p>`) +
+    `<p>Along a direction the probes never moved, the data contain no
+      information about preference. The model does not report a wide interval
+      there — it reports a confident estimate of something it never measured.
+      A larger sample does not repair that.</p>` +
+    `<p class="q">If the probes could not see the directions that moved, what
+      exactly was the 7% buying?</p>`;
+}
+
+/* ---------- report ---------- */
+function renderReport(){
+  const sc = BANK.scenarios[S.scen], a = arm();
+  const mine = a.total_bp + S.cost;
+  const opts = [];
+  ["A","B","C"].forEach(k => opts.push({k:POL[k].nm, v:sc.policies[k].default.total_bp, me:k===S.pol}));
+  Object.keys(sc.policies.D).forEach(p => opts.push({
+    k:"Probe and Relearn @ "+Math.round(parseFloat(p)*100)+"%",
+    v:sc.policies.D[p].total_bp, me:S.pol==="D"&&p===S.probe}));
+  opts.sort((a,b)=>a.v-b.v);
+  const best = opts[0];
+
+  $("rephead").textContent = "The world you were in: " + sc.label;
+  $("repsub").textContent = sc.description;
+  $("reptiles").innerHTML = [
+    ["Your cost", f2(mine)+" bp"],
+    ["Best available", f2(best.v)+" bp"],
+    ["Gap to best", f2(mine-best.v)+" bp", (mine-best.v)<=0.3?"up":"down"],
+    ["Cost of that gap", "$"+Math.round(Math.max(mine-best.v,0)*BANK.meta.bp_to_usd).toLocaleString()],
+    ["Repeat rate", Math.round(a.repeat_rate*100)+"%"],
+    ["Catalogue breadth", f1(a.coverage)+" / 100"]
+  ].map(r=>`<div class="tile"><span class="lab">${r[0]}</span><span class="val ${r[2]||""}">${r[1]}</span></div>`).join("");
+
+  $("ranktbl").querySelector("tbody").innerHTML = opts.map(o=>`
+    <tr class="${o.me?"me":""}"><td>${o.k}${o.me?" ← you":""}</td>
+    <td>${f2(o.v)}</td><td>${o.v===best.v?"—":"+"+f2(o.v-best.v)}</td></tr>`).join("");
+
+  $("commitback").innerHTML =
+    `<p class="note"><strong style="color:var(--ink)">You predicted:</strong> ${
+      esc($("pred").value) || "<em>(left blank)</em>"}</p>
+     <p class="note"><strong style="color:var(--ink)">Your stop condition:</strong> ${
+      esc($("stop").value) || "<em>(left blank)</em>"}</p>`;
+}
+function esc(s){ return String(s).replace(/[<>&]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;"}[c])); }
+
+/* ---------- wiring ---------- */
+function reset(keepCfg){
+  S.day=0; S.hist=[]; S.switched=false; S.cost=0;
+  if(!keepCfg){ S.pol="A"; S.probe="0.05"; }
+  renderPicks(); renderProbes(); renderRun(); show("s-setup");
+}
+function pickScenario(n){ S.scen=n; $("scen").value=n; $("scen2").value=n; }
+
+$("toCommit").onclick = () => show("s-commit");
+$("backSetup").onclick = () => show("s-setup");
+$("lockIn").onclick = () => { show("s-run"); if(!S.hist.length) revealDay(); };
+$("nextDay").onclick = () => {
+  if (S.day >= BANK.meta.blocks){ renderMemo(); show("s-audit"); } else revealDay();
+};
+$("switchPol").onclick = () => { S.switched=true; S.cost=0.9; show("s-setup"); };
+$("toReport").onclick = () => { renderReport(); show("s-report"); };
+$("again").onclick = () => reset(false);
+
+const names = Object.keys(BANK.scenarios);
+const opts = names.map(n=>`<option value="${n}">${BANK.scenarios[n].label}</option>`).join("");
+$("scen").innerHTML = opts; $("scen2").innerHTML = opts;
+$("scen").onchange = e => { pickScenario(e.target.value); reset(true); };
+$("scen2").onchange = e => { pickScenario(e.target.value); reset(true); };
+const rnd = () => { pickScenario(names[Math.floor(Math.random()*names.length)]); reset(true); };
+$("rand").onclick = rnd; $("rand2").onclick = rnd;
+
+pickScenario(names[Math.floor(Math.random()*names.length)]);
+renderBrief(); renderPicks(); renderProbes(); renderRun(); show("s-setup");
+addEventListener("resize", () => { if(S.hist.length) draw(); });
+</script>
