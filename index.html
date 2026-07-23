@@ -690,7 +690,7 @@ function show(id){
     el.classList.toggle("on", i === at);
     el.classList.toggle("done", i < at);
   });
-  $("botbar").classList.toggle("hidden", id === "s-report");
+  $("botbar").classList.toggle("hidden", id === "s-report" || !INSTRUCTOR);
   scrollTo({top:0, behavior:"smooth"});
 }
 
@@ -915,9 +915,9 @@ function renderReport(){
   const worstDay = Math.min.apply(null, S.hist.map(h=>h.vs));
   $("commitback").innerHTML =
     `<p class="note"><strong style="color:var(--ink)">You predicted:</strong>
-      ${esc(c.pred) || "<em>(left blank)</em>"}</p>
+      ${c.pred ? esc(c.pred) : "<em>(left blank)</em>"}</p>
      <p class="note"><strong style="color:var(--ink)">Your stop condition:</strong>
-      ${esc(c.stop) || "<em>(left blank)</em>"} &nbsp;·&nbsp; worst day actually
+      ${c.stop ? esc(c.stop) : "<em>(left blank)</em>"} &nbsp;·&nbsp; worst day actually
       seen: ${f1(worstDay)} bp vs control.</p>
      <p class="note"><strong style="color:var(--ink)">After the audit you chose:</strong>
       ${esc(S.audit ? S.audit.choice : "—")}${S.audit && S.audit.why ? " — "+esc(S.audit.why) : ""}</p>`;
